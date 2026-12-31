@@ -374,26 +374,35 @@
     (path/join root (text/format module ".dx"))))
 
 (fn package-index [(package Package) (commit text/T) (rows text/T)] text/T
-  (text/format "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
-    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-    "<title>" (escape-html (get package name)) " — dX packages</title>"
-    "<meta property=\"og:title\" content=\"" (escape-html (get package name)) " — dX packages\">"
-    "<link rel=\"canonical\" href=\"https://dialect-x.com/pkg/" (get package directory) "/\">"
-    "<!-- identity -->"
-    "<link rel=\"stylesheet\" href=\"/site.css\"></head><body>"
-    "<header class=\"wrap mast\"><!-- logo -->"
-    "<nav aria-label=\"Main\"><a href=\"/library/\">Library</a>"
-    "<a href=\"/pkg/\" aria-current=\"page\">Packages</a></nav></header>"
-    "<main class=\"wrap library\"><div class=\"library-title\"><h1>"
+  (text/format "<!doctype html>\n<html lang=\"en\">\n<head>\n"
+    "<meta charset=\"utf-8\">\n"
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+    "<title>" (escape-html (get package name)) " — dX packages</title>\n"
+    "<meta property=\"og:title\" content=\"" (escape-html (get package name)) " — dX packages\">\n"
+    "<link rel=\"canonical\" href=\"https://dialect-x.com/pkg/" (get package directory) "/\">\n"
+    "<!-- identity -->\n"
+    "<link rel=\"stylesheet\" href=\"/site.css\">\n"
+    "</head>\n<body>\n"
+    "<a class=\"skip\" href=\"#main\">Skip to content</a>\n"
+    "<header class=\"mast\"><div class=\"wrap mast-bar\"><!-- logo -->\n"
+    "<nav aria-label=\"Main\">"
+    "<a href=\"https://github.com/dialect-x/dx/blob/@version@/docs/index.md\">Docs</a>"
+    "<a href=\"/library/\">Library</a>"
+    "<a href=\"/pkg/\" aria-current=\"page\">Packages</a>"
+    "<a class=\"external\" href=\"https://github.com/dialect-x/dx\">GitHub</a>"
+    "</nav></div></header>\n"
+    "<main class=\"wrap library\" id=\"main\"><div class=\"library-title\"><h1>"
     (escape-html (get package name)) "</h1>"
     "<a href=\"https://github.com/dialect-x/pkg/tree/" commit "/" (get package directory) "\">"
-    (text/slice commit 0 12) " ↗</a></div>"
-    "<p>" (escape-html (get package directory)) "</p>"
-    (if (text/= rows "") "<p>No public modules.</p>" "")
-    "<ul id=\"modules\">" rows "</ul></main>"
-    "<footer class=\"wrap\"><a href=\"/pkg/\">← Packages</a></footer></body></html>"))
+    (text/slice commit 0 12) " ↗</a></div>\n"
+    "<p>" (escape-html (get package directory)) "</p>\n"
+    (if (text/= rows "") "<p>No public modules.</p>\n" "")
+    "<ul id=\"modules\">" rows "</ul></main>\n"
+    "<footer class=\"wrap\"><a href=\"/pkg/\">← Packages</a>"
+    "<a class=\"external\" href=\"https://github.com/dialect-x/pkg\">Package sources</a>"
+    "</footer>\n</body>\n</html>\n"))
 
-(fn build-pkg-modules [(job text/T) (stage text/T) (root text/T) (pkg text/T) (commit text/T)
+(fn build-pkg-modules [(job text/T) (stage text/T) (root text/T) (pkg text/T) (version text/T) (commit text/T)
   (package Package) (modules (array/T text/T)) (index i32/T) (rows text/T)] text/T
   (if (= index (array/length modules)) rows
     (let module (array/get modules index)
@@ -405,20 +414,22 @@
             (let wasm (path/join job "reference.wasm")
               (let page (insert-identity job stage root
                 (text/replace
-                  (highlight job stage
-                    (wasm-run job stage wasm input
-                      (array/literal _ "page" "pkg" (get package directory) module (get package name))))
-                  "@commit@" commit))
+                  (text/replace
+                    (highlight job stage
+                      (wasm-run job stage wasm input
+                        (array/literal _ "page" "pkg" (get package directory) module (get package name))))
+                    "@commit@" commit)
+                  "@version@" version))
                 (let row (trim-newlines (wasm-run job stage wasm input
                   (array/literal _ "index" "pkg" (get package directory) module (get package name))))
                   (do
                     (write-text job stage
                       (path/join stage (text/format "pkg/" (get package directory) "/" module ".html"))
                       page)
-                    (build-pkg-modules job stage root pkg commit package modules (+ index 1)
+                    (build-pkg-modules job stage root pkg version commit package modules (+ index 1)
                       (text/format rows row))))))))))))
 
-(fn build-packages [(job text/T) (stage text/T) (root text/T) (pkg text/T) (commit text/T)
+(fn build-packages [(job text/T) (stage text/T) (root text/T) (pkg text/T) (version text/T) (commit text/T)
   (packages (array/T Package)) (index i32/T) (rows text/T) (count i32/T)] (array/T text/T)
   (if (= index (array/length packages))
     (array/literal _ rows (text/format count))
@@ -426,13 +437,14 @@
       (if (! (directory-ok (get package directory) 0 0))
         (do (fail job stage (text/format "Invalid package directory " (get package directory) "."))
           (array/literal text/T))
-        (let module-rows (build-pkg-modules job stage root pkg commit package (get package expose) 0 "")
+        (let module-rows (build-pkg-modules job stage root pkg version commit package (get package expose) 0 "")
           (do
             (ensure-dir job stage (path/join stage (text/format "pkg/" (get package directory))))
             (write-text job stage
               (path/join stage (text/format "pkg/" (get package directory) "/index.html"))
-              (insert-identity job stage root (package-index package commit module-rows)))
-            (build-packages job stage root pkg commit packages (+ index 1)
+              (insert-identity job stage root
+                (text/replace (package-index package commit module-rows) "@version@" version)))
+            (build-packages job stage root pkg version commit packages (+ index 1)
               (text/format rows module-rows)
               (+ count (array/length (get package expose))))))))))
 
@@ -585,7 +597,7 @@
                           (let packages (read-registry job stage source pkg)
                             (if (= (array/length packages) 0)
                               (fail job stage "The pinned package collection is empty.")
-                              (let built (build-packages job stage root pkg pkg-commit packages 0 "" 0)
+                              (let built (build-packages job stage root pkg version pkg-commit packages 0 "" 0)
                                 (match (text/parse-i32 (array/get built 1))
                                   ((Some pkg-count)
                                     (finish-site job stage root out version pkg-commit vsix modules rows

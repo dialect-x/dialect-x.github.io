@@ -27,5 +27,8 @@ function filter() {
   summary.textContent = total ? total + (total === 1 ? ' module' : ' modules') : 'No matches. Try a shorter name.'
 }
 
+const incoming = new URLSearchParams(location.search).get('q')
+if (incoming) search.value = incoming
 search.addEventListener('input', filter)
 window.addEventListener('pageshow', filter)
+if (incoming) filter()

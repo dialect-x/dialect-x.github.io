@@ -9,8 +9,19 @@
   <!-- identity -->
 </head>
 <body>
-  <main class="wrap missing">
-    <!-- logo -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="wrap mast-bar">
+      <!-- logo -->
+      <nav aria-label="Main">
+        <a href="https://github.com/dialect-x/dx/blob/@version@/docs/index.md">Docs</a>
+        <a href="/library/">Library</a>
+        <a href="/pkg/">Packages</a>
+        <a class="external" href="https://github.com/dialect-x/dx">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap missing" id="main">
     <picture class="lost">
       <source media="(prefers-color-scheme: dark)" srcset="/brand/mascot-dark.svg">
       <img src="/brand/mascot-light.svg" width="768" height="666" alt="">
@@ -19,5 +30,9 @@
     <p>Check the address or look up a module in the <a href="/library/">standard library</a> or <a href="/pkg/">packages</a>.</p>
     <a class="primary" href="/">Back to dX</a>
   </main>
+  <footer class="wrap">
+    <a href="https://github.com/dialect-x/dx/blob/@version@/LICENSE">Public domain · CC0 1.0</a>
+    <a class="external" href="https://github.com/dialect-x/dx/issues">Report an issue</a>
+  </footer>
 </body>
 </html>

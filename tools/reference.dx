@@ -7,6 +7,8 @@
 (import std/array)
 (import std/cli)
 (import std/json)
+(import std/option)
+(import std/pair)
 (import std/text)
 
 (struct Extension [(name text/T) (publisher text/T) (version text/T)] :derive [json/Decode])
@@ -26,6 +28,61 @@
       "<div class=\"members\">" (text/join links " ") "</div>"
       "<span class=\"count\">" (array/length entries) "</span></li>")))
 
+(fn drop-style [(html text/T)] text/T
+  (match (text/split-once html "<style>")
+    ((Some head)
+      (match (text/split-once (get head second) "</style>")
+        ((Some tail) (text/format (get head first) (get tail second)))
+        ((None) html)))
+    ((None) html)))
+
+(fn split-nav [(html text/T)] (pair/T text/T text/T)
+  (match (text/split-once html "<nav>")
+    ((Some head)
+      (match (text/split-once (get head second) "</nav>")
+        ((Some tail)
+          (pair/make
+            (text/format "<nav aria-label=\"Declarations\">" (get tail first) "</nav>")
+            (text/format (get head first) (get tail second))))
+        ((None) (pair/make "" html))))
+    ((None) (pair/make "" html))))
+
+(fn mast [(find text/T) (library text/T) (packages text/T)] text/T
+  (text/format
+    "<a class=\"skip\" href=\"#main\">Skip to content</a>\n"
+    "<header class=\"mast\"><div class=\"wrap mast-bar\">\n"
+    "<!-- logo -->\n"
+    "<form class=\"find\" action=\"" find "\" method=\"get\" role=\"search\">"
+    "<input name=\"q\" type=\"search\" autocomplete=\"off\" autocapitalize=\"none\" "
+    "spellcheck=\"false\" placeholder=\"Search modules\" aria-label=\"Search modules\">"
+    "</form>\n"
+    "<nav aria-label=\"Main\">"
+    "<a href=\"https://github.com/dialect-x/dx/blob/@version@/docs/index.md\">Docs</a>"
+    "<a href=\"/library/\"" library ">Library</a>"
+    "<a href=\"/pkg/\"" packages ">Packages</a>"
+    "<a class=\"external\" href=\"https://github.com/dialect-x/dx\">GitHub</a>"
+    "</nav></div></header>\n"))
+
+(fn frame [(document text/T) (crumbs text/T) (find text/T) (library text/T) (packages text/T)] text/T
+  (let cleaned (drop-style document)
+    (let split (split-nav cleaned)
+      (let nav (get split first)
+        (let body (get split second)
+          (let opened (text/replace body "<body><main>"
+            (text/format "<body class=\"reference\">"
+              (mast find library packages)
+              "<div class=\"docs wrap\">"
+              (if (text/= nav "") ""
+                (text/format "<aside class=\"toc\"><details open><summary>On this page</summary>"
+                  nav "</details></aside>"))
+              "<main id=\"main\">" crumbs))
+            (text/replace opened "</main></body>"
+              (text/format "</main></div>"
+                "<footer class=\"wrap\">"
+                "<a href=\"https://github.com/dialect-x/dx/blob/@version@/LICENSE\">Public domain · CC0 1.0</a>"
+                "<a class=\"external\" href=\"https://github.com/dialect-x/dx/issues\">Report an issue</a>"
+                "</footer></body>"))))))))
+
 (fn std-page [(slug text/T) (source text/T)] text/T
   (let/* [
     (document (page/render (text/format "std/" slug) source))
@@ -33,14 +90,16 @@
       "<meta property=\"og:title\" content=\"std/" slug " · dX standard library\">"
       "<meta property=\"og:url\" content=\"https://dialect-x.com/library/" slug ".html\">"
       "<link rel=\"canonical\" href=\"https://dialect-x.com/library/" slug ".html\">"
-      "<link rel=\"stylesheet\" href=\"/library/reference.css\"></head>"))
-    (crumbs (text/format "<body><main><div class=\"crumbs\">"
-      "<a href=\"/\" aria-label=\"dX home\"><picture>"
-      "<source media=\"(prefers-color-scheme: dark)\" srcset=\"/brand/dx-wordmark-dark.svg\">"
-      "<img src=\"/brand/dx-wordmark-light.svg\" width=\"44\" height=\"26\" alt=\"dX\">"
-      "</picture></a> / <a href=\"/library/\">Standard library</a>"
-      "<a href=\"https://github.com/dialect-x/dx/blob/@version@/std/" slug ".dx\">Source ↗</a></div>"))]
-    (text/replace (text/replace document "</head>" head) "<body><main>" crumbs)))
+      "<link rel=\"stylesheet\" href=\"/site.css\">"
+      "<link rel=\"stylesheet\" href=\"/library/reference.css\">"
+      "<script type=\"module\" src=\"/library/reference.js\"></script></head>"))
+    (crumbs (text/format "<nav class=\"crumbs\" aria-label=\"Breadcrumb\">"
+      "<a href=\"/library/\">Standard library</a>"
+      "<span>std/" slug "</span>"
+      "<a class=\"source\" href=\"https://github.com/dialect-x/dx/blob/@version@/std/" slug ".dx\">Source</a>"
+      "</nav>"))]
+    (text/replace (text/replace (frame document crumbs "/library/" " aria-current=\"page\"" "")
+      "</head>" head) "<small>dX / Module reference</small>" "")))
 
 (fn pkg-page [(directory text/T) (module text/T) (library text/T) (source text/T)] text/T
   (let/* [
@@ -50,14 +109,17 @@
       "<meta property=\"og:title\" content=\"" title " · dX packages\">"
       "<meta property=\"og:url\" content=\"https://dialect-x.com/pkg/" directory "/" module ".html\">"
       "<link rel=\"canonical\" href=\"https://dialect-x.com/pkg/" directory "/" module ".html\">"
-      "<link rel=\"stylesheet\" href=\"/library/reference.css\"></head>"))
-    (crumbs (text/format "<body><main><div class=\"crumbs\">"
-      "<a href=\"/\" aria-label=\"dX home\"><picture>"
-      "<source media=\"(prefers-color-scheme: dark)\" srcset=\"/brand/dx-wordmark-dark.svg\">"
-      "<img src=\"/brand/dx-wordmark-light.svg\" width=\"44\" height=\"26\" alt=\"dX\">"
-      "</picture></a> / <a href=\"/pkg/\">Packages</a> / <a href=\"/pkg/" directory "/\">" library "</a>"
-      "<a href=\"https://github.com/dialect-x/pkg/blob/@commit@/" directory "/" module ".dx\">Source ↗</a></div>"))]
-    (text/replace (text/replace document "</head>" head) "<body><main>" crumbs)))
+      "<link rel=\"stylesheet\" href=\"/site.css\">"
+      "<link rel=\"stylesheet\" href=\"/library/reference.css\">"
+      "<script type=\"module\" src=\"/library/reference.js\"></script></head>"))
+    (crumbs (text/format "<nav class=\"crumbs\" aria-label=\"Breadcrumb\">"
+      "<a href=\"/pkg/\">Packages</a>"
+      "<a href=\"/pkg/" directory "/\">" (escape library) "</a>"
+      "<span>" (escape title) "</span>"
+      "<a class=\"source\" href=\"https://github.com/dialect-x/pkg/blob/@commit@/" directory "/" module ".dx\">Source</a>"
+      "</nav>"))]
+    (text/replace (text/replace (frame document crumbs "/pkg/" "" " aria-current=\"page\"")
+      "</head>" head) "<small>dX / Module reference</small>" "")))
 
 (fn fail [] unit/T
   (do (cli/eprintln "Expected a module name and a dX source on standard input.") (cli/exit 1)))

@@ -1,11 +1,134 @@
-.crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; margin-bottom: 1.75rem; font-size: .95rem; }
-.crumbs a { text-decoration: none; color: var(--ink); }
-.crumbs img { display: block; height: auto; }
-.crumbs a:last-child { margin-left: auto; }
-.crumbs a:hover { color: var(--accent); }
-h1, h2 { letter-spacing: -.04em; }
-nav { font: .95rem/1.55 ui-monospace, monospace; }
-[id]:target { outline-offset: .55rem; }
+body.reference {
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.6 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+body.reference a { color: var(--accent); }
+body.reference a:hover { color: var(--ink); }
+.crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem .7rem;
+  margin: 1.4rem 0 1.1rem;
+  color: var(--muted);
+  font-size: .9rem;
+}
+.crumbs a { color: var(--muted); }
+.crumbs a:hover, .crumbs .source { color: var(--accent); }
+.crumbs span:not(.source)::before,
+.crumbs a + a::before,
+.crumbs a + span::before {
+  content: "/";
+  margin-right: .7rem;
+  color: var(--dx-silver);
+}
+.crumbs .source { margin-left: auto; font-weight: 600; }
+.crumbs .source::before { content: none; margin: 0; }
+.docs {
+  display: grid;
+  grid-template-columns: 15.5rem minmax(0, 1fr);
+  gap: 2.4rem;
+  align-items: start;
+  padding-bottom: 3rem;
+}
+.toc {
+  position: sticky;
+  top: 5.4rem;
+  max-height: calc(100vh - 6.4rem);
+  overflow: auto;
+  padding: 1.3rem 0 1rem;
+}
+.toc summary {
+  margin: 0 0 .7rem;
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+}
+.toc summary::-webkit-details-marker { display: none; }
+.toc nav {
+  display: flex;
+  flex-direction: column;
+  gap: .12rem;
+  font: .86rem/1.4 var(--mono);
+}
+.toc a {
+  display: block;
+  padding: .28rem .55rem;
+  border-radius: 6px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.toc a:hover, .toc a[aria-current] {
+  background: var(--tint);
+  color: var(--accent);
+}
+body.reference main { min-width: 0; }
+body.reference article { padding-top: .2rem; }
+body.reference h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.85rem, 3vw, 2.45rem);
+  letter-spacing: -.045em;
+  line-height: 1.1;
+}
+body.reference h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  letter-spacing: -.02em;
+}
+body.reference h3, body.reference h4 { margin: 1.2rem 0 .5rem; }
+body.reference p, body.reference li { max-width: 72ch; }
+body.reference article > p { color: var(--ink); }
+body.reference small { color: var(--muted); font-size: .82rem; }
+body.reference section {
+  margin-top: 1.7rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--rule);
+}
+body.reference section h2 {
+  font-family: var(--mono);
+  font-weight: 650;
+}
+body.reference section > small { display: inline-block; margin: .2rem 0 .7rem; }
+body.reference section > small a { color: var(--muted); }
+body.reference [id] { scroll-margin-top: 5.6rem; }
+body.reference :target { outline: 2px solid var(--accent); outline-offset: .45rem; border-radius: .3rem; }
+body.reference aside:not(.toc) {
+  margin: 1rem 0;
+  padding: .8rem 1rem;
+  border-left: .2rem solid var(--accent);
+  background: var(--tint);
+}
+body.reference code {
+  font: .9em/1.5 var(--mono);
+  background: var(--tint);
+  padding: .08em .32em;
+  border-radius: .28em;
+}
+body.reference pre {
+  margin: .2rem 0 1rem;
+  padding: 1rem 1.15rem;
+  overflow: auto;
+  border-radius: 10px;
+  background: var(--block);
+  color: var(--syntax);
+  tab-size: 2;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: .9rem/1.55 var(--mono);
+}
+body.reference pre code { background: none; padding: 0; color: inherit; }
+body.reference pre a { color: inherit; }
+@media (prefers-color-scheme: dark) {
+  body.reference pre {
+    background: #101f3a;
+    border: 1px solid #2d4060;
+  }
+}
 pre .comment { color: #b6c7e3; }
 pre .type { color: #8cded6; }
 pre .keyword { color: #74bdff; }
@@ -16,3 +139,18 @@ pre .parameter { color: #f0d7b0; }
 pre .operator { color: #ffb4d2; }
 pre .property { color: #d7c4ff; }
 pre .module { color: #a3ead5; }
+@media (max-width: 900px) {
+  .docs { grid-template-columns: 1fr; gap: 0; }
+  .toc {
+    position: static;
+    max-height: none;
+    padding: .4rem 0 1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .toc nav { flex-direction: row; flex-wrap: wrap; gap: .35rem; }
+  .toc a { background: var(--tint); }
+  .toc details:not([open]) nav { display: none; }
+}
+@media (max-width: 640px) {
+  .crumbs .source { margin-left: 0; }
+}

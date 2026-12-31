@@ -14,16 +14,21 @@
 </head>
 <body>
   <a class="skip" href="#search">Skip to search</a>
-  <header class="wrap mast">
-    <!-- logo -->
-    <nav aria-label="Main">
-      <a href="https://github.com/dialect-x/dx/blob/@version@/docs/index.md">Docs</a>
-      <a href="/library/">Library</a>
-      <a href="./" aria-current="page">Packages</a>
-      <a class="external" href="https://github.com/dialect-x/dx">GitHub</a>
-    </nav>
+  <header class="mast">
+    <div class="wrap mast-bar">
+      <!-- logo -->
+      <form class="find" action="./" method="get" role="search">
+        <input name="q" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search modules" aria-label="Search modules">
+      </form>
+      <nav aria-label="Main">
+        <a href="https://github.com/dialect-x/dx/blob/@version@/docs/index.md">Docs</a>
+        <a href="/library/">Library</a>
+        <a href="./" aria-current="page">Packages</a>
+        <a class="external" href="https://github.com/dialect-x/dx">GitHub</a>
+      </nav>
+    </div>
   </header>
-  <main class="wrap library">
+  <main class="wrap library" id="main">
     <div class="library-title">
       <h1>Packages</h1>
       <a href="https://github.com/dialect-x/pkg/tree/@commit@">@short-commit@ ↗</a>
