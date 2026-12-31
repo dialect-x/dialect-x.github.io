@@ -34,8 +34,8 @@ When updating the pin, keep the release version, full Git commit and compiler di
 
 The [0.1.4 package](https://dialect-x.com/downloads/dialect-x-0.1.4.vsix) matches the [tested editor build](https://github.com/dialect-x/dx/actions/runs/52875139397) byte for byte.
 Use its [SHA-256 checksum](static/downloads/dialect-x-0.1.4.vsix.sha256) to verify the file.
-This first download predates the compiler releases that include the extension.
-Link future updates to the verified milestone downloads.
+The [v0.39.0 release](https://github.com/dialect-x/dx/releases/tag/v0.39.0) includes the same VSIX and the standalone language server for [Neovim and other LSP clients](https://github.com/dialect-x/dx/blob/v0.39.0/plugins/vscode/README.md#use-another-lsp-client).
+Keep the versioned download available when linking a newer release.
 
 ## Brand assets
 
