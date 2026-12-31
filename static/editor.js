@@ -123,3 +123,42 @@ byId('copy').addEventListener('click', async () => {
   }
 })
 show('math')
+
+function inView(mascot) {
+  return new Promise(resolve => {
+    const threshold = 0.55
+    const view = new IntersectionObserver(entries => {
+      if (entries.at(-1).intersectionRatio < threshold) return
+      view.disconnect()
+      resolve()
+    }, {threshold})
+    view.observe(mascot)
+  })
+}
+
+async function leap(mascot, motion) {
+  try {
+    await inView(mascot)
+    if (!motion.matches) return
+    const response = await fetch(mascot.dataset.leap)
+    if (!response.ok) return
+    const drawing = await response.blob()
+    // A slow download can finish after the reader scrolls away.
+    await inView(mascot)
+    if (!motion.matches) return
+    // A cached SVG can share a finished timeline with a previous visit.
+    const image = new Image()
+    image.src = URL.createObjectURL(drawing)
+    await image.decode()
+    if (!motion.matches) return
+    const still = mascot.getAttribute('src')
+    mascot.src = image.src
+    motion.addEventListener('change', () => { mascot.src = still }, {once: true})
+  } catch {
+    // Keep the original artwork if the file is unavailable or cannot be decoded.
+  }
+}
+
+const mascot = document.querySelector('[data-leap]')
+const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+if (mascot && 'IntersectionObserver' in window && motion.matches) leap(mascot, motion)

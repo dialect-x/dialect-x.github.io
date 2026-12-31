@@ -52,7 +52,7 @@ const origin = 'https://dialect-x.com'
 const targets = new Set()
 let links = 0
 for (const [page, {html}] of pages) {
-  for (const [, path] of html.matchAll(/ (?:src|srcset|href)="([^"]+)"/g)) {
+  for (const [, path] of html.matchAll(/ (?:src|srcset|href|data-leap)="([^"]+)"/g)) {
     const url = new URL(path, origin + page)
     if (url.origin !== origin) continue
     const file = url.pathname + (url.pathname.endsWith('/') ? 'index.html' : '')
