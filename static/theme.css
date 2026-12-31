@@ -1,0 +1,26 @@
+:root {
+  color-scheme: light dark;
+  --paper: var(--dx-white);
+  --ink: var(--dx-midnight);
+  --muted: #425473;
+  --accent: #0061be;
+  --rule: #d1dced;
+  --tint: #e1edff;
+  --field: #fff;
+  --block: var(--dx-midnight);
+  --syntax: var(--dx-white);
+  --dots: #b6c7e3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: var(--dx-midnight);
+    --ink: var(--dx-white);
+    --muted: #b2c4e3;
+    --accent: #72bbff;
+    --rule: #2d4060;
+    --tint: #183356;
+    --field: #111f37;
+    --block: #070e1c;
+    --dots: #2d476f;
+  }
+}

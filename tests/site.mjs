@@ -20,12 +20,30 @@ for (const [id, expected] of Object.entries({math: 100, match: 20, recursion: 72
   assert.equal(instance.exports.main(), expected)
 }
 
+// Check the images that browsers use outside the page layout.
+const sizes = file => {
+  const data = readFileSync(join(site, file))
+  assert.equal(data.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', file)
+  return data.readUInt32BE(16) + 'x' + data.readUInt32BE(20)
+}
+const icons = JSON.parse(read('site.webmanifest')).icons
+assert.ok(icons.length)
+for (const icon of icons) assert.equal(sizes(icon.src), icon.sizes)
+assert.equal(sizes('brand/social.png'), '1280x640')
+const favicon = readFileSync(join(site, 'favicon.ico'))
+assert.equal(favicon.readUInt32LE(0), 65536)
+assert.ok(favicon.readUInt16LE(4) > 0)
+assert.equal(favicon.readUInt16LE(6), 0x1010)
+
 // Check every page and fragment, including links from the search results.
 const files = readdirSync(site, {recursive: true})
 const pages = new Map()
 for (const name of files.filter(f => f.endsWith('.html'))) {
   const html = read(name)
   assert.doesNotMatch(html, /@(version|modules)@/, name)
+  for (const tag of ['rel="icon"', 'rel="manifest"', 'property="og:title"', 'property="og:image" content="https://dialect-x.com/brand/social.png"']) {
+    assert.ok(html.includes(tag), name + ' needs ' + tag)
+  }
   const ids = Array.from(html.matchAll(/ id="([^"]+)"/g), match => match[1])
   assert.equal(new Set(ids).size, ids.length, 'duplicate identifier on ' + name)
   pages.set('/' + name, {html, ids: new Set(ids)})
@@ -34,7 +52,7 @@ const origin = 'https://dialect-x.com'
 const targets = new Set()
 let links = 0
 for (const [page, {html}] of pages) {
-  for (const [, path] of html.matchAll(/ (?:src|href)="([^"]+)"/g)) {
+  for (const [, path] of html.matchAll(/ (?:src|srcset|href)="([^"]+)"/g)) {
     const url = new URL(path, origin + page)
     if (url.origin !== origin) continue
     const file = url.pathname + (url.pathname.endsWith('/') ? 'index.html' : '')

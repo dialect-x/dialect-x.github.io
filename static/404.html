@@ -5,11 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page not found — dX</title>
   <link rel="stylesheet" href="/site.css">
-  <link rel="icon" href="/mark.svg">
+  <meta property="og:title" content="Page not found — dX">
+  <!-- identity -->
 </head>
 <body>
   <main class="wrap missing">
-    <a href="/"><img class="logo" width="60" height="42" src="/mark.svg" alt="dX home"></a>
+    <!-- logo -->
+    <picture class="lost">
+      <source media="(prefers-color-scheme: dark)" srcset="/brand/mascot-dark.svg">
+      <img src="/brand/mascot-light.svg" width="768" height="666" alt="">
+    </picture>
     <h1>Page not found.</h1>
     <p>Check the address or look up a module in the <a href="/library/">standard library</a>.</p>
     <a class="primary" href="/">Back to dX</a>

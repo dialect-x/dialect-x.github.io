@@ -33,8 +33,11 @@ curl -fsSL --retry 2 "https://github.com/dialect-x/dx/releases/download/$version
 printf '%s  %s\n' "$sha" lib/dx.wasm | sha256sum --check
 mkdir -p "${out%/*}"
 stage=$(mktemp -d "${out%/*}/.public-XXXXXXXX")
-mkdir "$stage/library"
-install -m 644 "$root"/static/*.{css,js,svg} "$stage/"
+mkdir "$stage/library" "$stage/brand" "$stage/downloads"
+install -m 644 "$root"/static/downloads/*.vsix{,.sha256} "$stage/downloads/"
+(cd "$stage/downloads" && sha256sum --check *.vsix.sha256)
+install -m 644 "$root"/static/*.{css,js,ico,webmanifest} "$stage/"
+install -m 644 "$root"/static/brand/*.{css,svg,png} "$stage/brand/"
 install -m 644 "$root"/static/library/*.{css,js} "$stage/library/"
 install -m 644 tools/in-memory.mjs "$stage/"
 ./dx build --module compiler/adapter.dx -o "$stage/compiler.wasm"
@@ -46,11 +49,15 @@ render() {
   wasmtime run -W gc=y,function-references=y,tail-call=y "$job/reference.wasm" "$@"
 }
 
+insert_identity() {
+  sed -e "/<!-- identity -->/r $root/static/identity.html" -e "/<!-- logo -->/r $root/static/logo.html"
+}
+
 for f in std/*.dx; do
   slug=${f#std/}
   slug=${slug%.dx}
   [[ $slug =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]
-  render page "$slug" < "$f" | sed "s/@version@/$version/g" > "$stage/library/$slug.html"
+  render page "$slug" < "$f" | sed "s/@version@/$version/g" | insert_identity > "$stage/library/$slug.html"
   render index "$slug" < "$f" >> "$job/modules"
 done
 count=$(wc -l < "$job/modules")
@@ -65,7 +72,7 @@ done
 write_page() {
   sed -e "s/@version@/$version/g" -e "s/@modules@/$count/g" \
     -e "/<!-- module-list -->/r $job/modules" -e "/<!-- examples -->/r $job/examples" \
-    "$root/static/$1" > "$stage/$1"
+    "$root/static/$1" | insert_identity > "$stage/$1"
 }
 write_page index.html
 write_page library/index.html

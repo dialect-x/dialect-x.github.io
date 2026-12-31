@@ -3,17 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>dX — S-expressions for WebAssembly</title>
+  <title>dX — S-expressions for WebAssembly · dialect-X</title>
   <meta name="description" content="Try dX in your browser, install the command line tools and explore the standard library. dX compiles statically typed S-expressions directly to WebAssembly GC.">
   <link rel="canonical" href="https://dialect-x.com/">
-  <link rel="icon" href="mark.svg">
+  <meta property="og:title" content="dX — S-expressions for WebAssembly">
+  <meta property="og:url" content="https://dialect-x.com/">
+  <!-- identity -->
   <link rel="stylesheet" href="site.css">
   <script type="module" src="editor.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="wrap mast">
-    <a href="./" aria-label="dX home"><img class="logo" width="60" height="42" src="mark.svg" alt="dX"></a>
+    <!-- logo -->
     <nav aria-label="Main">
       <a href="https://github.com/dialect-x/dx/blob/main/docs/index.md">Docs</a>
       <a href="library/">Library</a>
@@ -58,11 +60,10 @@
     </div>
     <section id="install" class="band">
       <div class="wrap setup">
-        <div>
-          <h2>Install dX</h2>
-          <p>Linux &amp; Apple silicon macOS</p>
-        </div>
+        <img class="mascot" src="/brand/mascot-dark.svg" width="768" height="666" alt="The leaping dialect-X lynx">
         <div class="steps">
+          <h2>Install dX</h2>
+          <p class="platform">Linux &amp; Apple silicon macOS</p>
           <div class="command">
             <code>curl -fsSL https://raw.githubusercontent.com/dialect-x/dx/main/install.sh | bash</code>
             <button type="button" id="copy" aria-label="Copy install command" title="Copy install command">
@@ -75,6 +76,7 @@
           <div class="help">
             <a class="external" href="https://github.com/dialect-x/dx/blob/main/install.sh">Review installer</a>
             <a class="external" href="https://github.com/dialect-x/dx/blob/main/docs/guide/installation.md">Setup guide</a>
+            <a download href="/downloads/dialect-x-0.1.4.vsix">VS Code 0.1.4 (.vsix) ↓</a>
           </div>
         </div>
       </div>
@@ -86,6 +88,7 @@
         <a href="https://github.com/dialect-x/dx/blob/main/plugins/vscode/README.md#install"><strong>VS Code</strong><span>Set up completion, navigation and tests.</span></a>
         <a href="https://github.com/dialect-x/dx/blob/main/docs/guide/installation.md#install-the-dx-skill"><strong>Coding agents</strong><span>Install the dX skill for your editor or agent.</span></a>
         <a href="https://github.com/dialect-x/pkg"><strong>Packages</strong><span>Browse reusable libraries beyond the standard library.</span></a>
+        <a href="https://github.com/dialect-x/app"><strong>Applications</strong><span>Run command line tools, components and games.</span></a>
       </div>
     </section>
   </main>

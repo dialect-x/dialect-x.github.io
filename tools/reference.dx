@@ -27,11 +27,16 @@
 (fn reference [(slug text/T) (source text/T)] text/T
   (let/* [
     (document (page/render (text/format "std/" slug) source))
-    (head (text/format "<link rel=\"icon\" href=\"../mark.svg\">"
+    (head (text/format "\n<!-- identity -->\n"
+      "<meta property=\"og:title\" content=\"std/" slug " · dX standard library\">"
+      "<meta property=\"og:url\" content=\"https://dialect-x.com/library/" slug ".html\">"
       "<link rel=\"canonical\" href=\"https://dialect-x.com/library/" slug ".html\">"
       "<link rel=\"stylesheet\" href=\"reference.css\"></head>"))
     (crumbs (text/format "<body><main><div class=\"crumbs\">"
-      "<a href=\"../\">dX</a> / <a href=\"./\">Standard library</a>"
+      "<a href=\"../\" aria-label=\"dX home\"><picture>"
+      "<source media=\"(prefers-color-scheme: dark)\" srcset=\"/brand/dx-wordmark-dark.svg\">"
+      "<img src=\"/brand/dx-wordmark-light.svg\" width=\"44\" height=\"26\" alt=\"dX\">"
+      "</picture></a> / <a href=\"./\">Standard library</a>"
       "<a href=\"https://github.com/dialect-x/dx/blob/@version@/std/" slug ".dx\">Source ↗</a></div>"))]
     (text/replace (text/replace document "</head>" head) "<body><main>" crumbs)))
 

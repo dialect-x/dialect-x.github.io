@@ -1,5 +1,10 @@
 # dX website
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="static/brand/lockup-dark.svg">
+  <img align="right" width="196" src="static/brand/lockup-light.svg" alt="dialect-X">
+</picture>
+
 [The site](https://dialect-x.com/) introduces [dX](https://github.com/dialect-x/dx), runs editable examples in the browser and indexes every standard library module from the [pinned release](tools/release.txt).
 
 ## Preview
@@ -24,6 +29,23 @@ Use the installed dX command for projects that import libraries or use WASI.
 The [reference command](tools/reference.dx) uses the dX documentation renderer and generates search targets from the same declarations.
 The [build checks](tests/site.mjs) compile the examples from their rendered HTML, run them and resolve every internal page link and fragment.
 When updating the pin, keep the release version, full Git commit and compiler digest together.
+
+## Install the VS Code extension
+
+The [0.1.4 package](https://dialect-x.com/downloads/dialect-x-0.1.4.vsix) matches the [tested editor build](https://github.com/dialect-x/dx/actions/runs/52875139397) byte for byte.
+Use its [SHA-256 checksum](static/downloads/dialect-x-0.1.4.vsix.sha256) to verify the file.
+This first download predates the compiler releases that include the extension.
+Link future updates to the verified milestone downloads.
+
+## Brand assets
+
+The [shared page metadata](static/identity.html) selects the lynx favicon and social preview for every page.
+The [header](static/logo.html) uses the full wordmark on wide screens and the short dX mark on narrow screens.
+Use the light variants on light backgrounds and the dark variants on dark backgrounds.
+Keep the original proportions and leave clear space around the artwork.
+
+To refresh [the social preview](static/brand/social.png), capture the [preview page](tools/social.html) in a 1280 × 640 viewport at a device scale of one.
+The build checks the image dimensions, web app icons and links in both themes.
 
 ## Publish
 
