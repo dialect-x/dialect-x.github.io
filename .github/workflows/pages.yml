@@ -23,8 +23,17 @@ jobs:
       - uses: bytecodealliance/actions/wasmtime/setup@v1
         with:
           version: '48.0.11'
+      - name: Install the pinned dX command
+        run: |
+          read -r version commit sha < tools/release.txt
+          curl -fsSL --retry 2 "https://github.com/dialect-x/dx/releases/download/${version}/dx-tools.tar.gz.sha256" -o /tmp/dx-tools.tar.gz.sha256
+          curl -fsSL --retry 2 "https://github.com/dialect-x/dx/releases/download/${version}/dx-tools.tar.gz" -o /tmp/dx-tools.tar.gz
+          (cd /tmp && sha256sum --check dx-tools.tar.gz.sha256)
+          mkdir -p "$HOME/.local/dx-release"
+          tar -xzf /tmp/dx-tools.tar.gz -C "$HOME/.local/dx-release"
+          echo "$HOME/.local/dx-release/dx-tools" >> "$GITHUB_PATH"
       - name: Build the website and check the examples and links
-        run: bash tools/build.sh _site
+        run: dx run --write-dir / --allow-run /bin/sh --env PATH --env HOME --env PWD --env TMPDIR tools/build.dx _site
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:

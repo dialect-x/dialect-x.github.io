@@ -9,11 +9,11 @@
 
 ## Preview
 
-Use Linux with Bash, Git, curl, unzip, Node.js 26 and Wasmtime 48.
+Use Linux with dX, Git, curl, Node.js 26 and Wasmtime 48.
 Run the following commands from the repository root with a new output directory.
 
 ```sh
-bash tools/build.sh _site
+dx run --write-dir / --allow-run /bin/sh --env PATH --env HOME --env PWD --env TMPDIR tools/build.dx _site
 python3 -m http.server --bind 127.0.0.1 --directory _site
 ```
 

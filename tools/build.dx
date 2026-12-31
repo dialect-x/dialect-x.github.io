@@ -1,0 +1,447 @@
+; Builds the public document tree from a pinned dX release.
+
+(import std/array)
+(import std/ascii)
+(import std/cli)
+(import std/directory)
+(import std/path)
+(import std/process)
+(import std/sha256)
+(import std/text)
+(import std/utf8)
+(import std/vector)
+(import std/zip)
+
+(fn usage [] unit/T
+  (do
+    (cli/eprintln "Usage: tools/build.dx NEW_DIRECTORY [LOCAL_DX_REPOSITORY]")
+    (cli/eprintln "Run from the repository root with --write-dir / --allow-run /bin/sh.")
+    (cli/exit 2)))
+
+(fn cleanup [(job text/T) (stage text/T)] unit/T
+  (if (and (text/= job "") (text/= stage "")) ()
+    (match (process/shell "rm -rf -- \"$1\" \"$2\"" (array/literal _ job stage))
+      (_ ()))))
+
+(fn fail [(job text/T) (stage text/T) (message text/T)] unit/T
+  (do (cleanup job stage) (cli/eprintln message) (cli/exit 1)))
+
+(fn guest [(absolute text/T)] text/T
+  (let n (text/code-unit-length absolute)
+    (if (and (> n 0) (= (text/code-unit-at absolute 0) 47))
+      (if (= n 1) "." (text/slice absolute 1 n))
+      absolute)))
+
+(fn exists [(path text/T)] bool/T
+  (match (cli/inspect (guest path))
+    ((Ok _) true)
+    ((Err _) false)))
+
+(fn ensure-dir [(job text/T) (stage text/T) (path text/T)] unit/T
+  (match (cli/ensure-directory (guest path))
+    ((Ok _) ())
+    ((Err _) (fail job stage (text/format "Cannot create " path ".")))))
+
+(fn read-text [(job text/T) (stage text/T) (path text/T)] text/T
+  (match (cli/read-file-text (guest path))
+    ((Ok source) source)
+    ((Err _) (do (fail job stage (text/format "Cannot read " path ".")) ""))))
+
+(fn read-bytes [(job text/T) (stage text/T) (path text/T)] byte-array/T
+  (match (cli/read-file-bytes (guest path) 67108864)
+    ((Ok bytes) bytes)
+    ((Err _) (do (fail job stage (text/format "Cannot read " path ".")) (byte-array/literal)))))
+
+(fn write-bytes [(job text/T) (stage text/T) (path text/T) (bytes byte-array/T)] unit/T
+  (do
+    (ensure-dir job stage (path/parent path))
+    (match (cli/write-file (guest path) bytes)
+      ((Ok _) ())
+      ((Err _) (fail job stage (text/format "Cannot write " path "."))))))
+
+(fn write-text [(job text/T) (stage text/T) (path text/T) (source text/T)] unit/T
+  (match (utf8/encode source)
+    ((Ok bytes) (write-bytes job stage path bytes))
+    ((Err _) (fail job stage (text/format "Cannot encode " path ".")))))
+
+(fn copy-file [(job text/T) (stage text/T) (from text/T) (to text/T)] unit/T
+  (write-bytes job stage to (read-bytes job stage from)))
+
+(fn stdout-text [(job text/T) (stage text/T) (bytes byte-array/T)] text/T
+  (match (utf8/decode bytes)
+    ((Ok source) source)
+    ((Err _) (do (fail job stage "A child process wrote invalid UTF-8.") ""))))
+
+(fn trim-newlines [(source text/T)] text/T
+  (let n (text/code-unit-length source)
+    (if (= n 0) source
+      (let code (text/code-unit-at source (- n 1))
+        (if (or (= code 10) (= code 13))
+          (trim-newlines (text/slice source 0 (- n 1)))
+          source)))))
+
+(fn succeeded [(status process/Status)] bool/T
+  (match status
+    ((Exited code) (= code 0))
+    ((Signaled _) false)))
+
+(fn run-shell [(job text/T) (stage text/T) (script text/T) (args (array/T text/T))] unit/T
+  (match (process/shell script args)
+    ((Ok status)
+      (if (succeeded status) ()
+        (fail job stage "A build command failed.")))
+    ((Err (Denied)) (fail job stage "Grant /bin/sh with --allow-run /bin/sh."))
+    ((Err _) (fail job stage "Cannot launch /bin/sh."))))
+
+(fn capture-shell [(job text/T) (stage text/T) (script text/T) (args (array/T text/T)) (limit i32/T)] text/T
+  (match (process/capture-shell script args limit)
+    ((Ok out)
+      (if (succeeded (get out status))
+        (stdout-text job stage (get out stdout))
+        (do (fail job stage "A build command failed.") "")))
+    ((Err (Denied)) (do (fail job stage "Grant /bin/sh with --allow-run /bin/sh.") ""))
+    ((Err (OutputLimit)) (do (fail job stage "A build command wrote more output than the capture limit.") ""))
+    ((Err _) (do (fail job stage "Cannot launch /bin/sh.") ""))))
+
+(fn all-units [(source text/T) (index i32/T) (ok (-> i32/T bool/T))] bool/T
+  (if (= index (text/code-unit-length source)) true
+    (and (ok (text/code-unit-at source index))
+      (all-units source (+ index 1) ok))))
+
+(fn hex-digit [(code i32/T)] bool/T
+  (or (ascii/is-digit code) (and (>= code 97) (<= code 102))))
+
+(fn hex64 [(source text/T)] bool/T
+  (and (= (text/code-unit-length source) 64) (all-units source 0 hex-digit)))
+
+(fn slug-char [(code i32/T)] bool/T
+  (or (ascii/is-digit code) (and (>= code 97) (<= code 122))))
+
+(fn slug-body [(source text/T) (index i32/T) (hyphen bool/T)] bool/T
+  (if (= index (text/code-unit-length source)) (! hyphen)
+    (let code (text/code-unit-at source index)
+      (if (= code 45)
+        (if (or hyphen (= index 0)) false (slug-body source (+ index 1) true))
+        (if (slug-char code) (slug-body source (+ index 1) false) false)))))
+
+(fn module-slug [(source text/T)] bool/T
+  (and (> (text/code-unit-length source) 0) (slug-body source 0 false)))
+
+(fn dotted-version [(source text/T) (index i32/T) (dots i32/T) (digits i32/T)] bool/T
+  (if (= index (text/code-unit-length source))
+    (and (= dots 2) (> digits 0))
+    (let code (text/code-unit-at source index)
+      (if (ascii/is-digit code)
+        (dotted-version source (+ index 1) dots (+ digits 1))
+        (if (and (= code 46) (> digits 0) (< dots 2))
+          (dotted-version source (+ index 1) (+ dots 1) 0)
+          false)))))
+
+(fn release-version [(source text/T)] bool/T
+  (and (> (text/code-unit-length source) 1)
+    (text/starts-with source "v")
+    (dotted-version (text/slice source 1 (text/code-unit-length source)) 0 0 0)))
+
+(fn editor-version [(source text/T)] bool/T
+  (dotted-version source 0 0 0))
+
+(fn ends-with-newline [(source text/T)] bool/T
+  (let n (text/code-unit-length source)
+    (and (> n 0) (= (text/code-unit-at source (- n 1)) 10))))
+
+(fn insert-after-marker [(source text/T) (marker text/T) (block text/T)] text/T
+  (let lines (text/lines source)
+    (let out (text/builder)
+      (do
+        (array/for-each lines (lambda [line]
+          (do
+            (text/append out line)
+            (text/append out "\n")
+            (if (text/contains line marker) (text/append out block) ()))))
+        (let built (text/of-builder out)
+          (if (ends-with-newline source) built
+            (if (and (> (text/code-unit-length built) 0) (ends-with-newline built))
+              (text/slice built 0 (- (text/code-unit-length built) 1))
+              built)))))))
+
+(fn insert-identity [(job text/T) (stage text/T) (root text/T) (source text/T)] text/T
+  (let identity (read-text job stage (path/join root "static/identity.html"))
+    (let logo (read-text job stage (path/join root "static/logo.html"))
+      (insert-after-marker
+        (insert-after-marker source "<!-- identity -->" identity)
+        "<!-- logo -->" logo))))
+
+(fn escape-html [(source text/T)] text/T
+  (text/replace (text/replace (text/replace source "&" "&amp;") "<" "&lt;") ">" "&gt;"))
+
+(fn has-suffix [(name text/T) (suffixes (array/T text/T)) (index i32/T)] bool/T
+  (if (= index (array/length suffixes)) false
+    (if (text/ends-with name (array/get suffixes index)) true
+      (has-suffix name suffixes (+ index 1)))))
+
+(fn copy-matching [(job text/T) (stage text/T) (from-dir text/T) (to-dir text/T) (suffixes (array/T text/T))] unit/T
+  (match (cli/read-directory (guest from-dir))
+    ((Err _) (fail job stage (text/format "Cannot list " from-dir ".")))
+    ((Ok entries)
+      (array/for-each entries (lambda [entry]
+        (match (get entry kind)
+          ((File)
+            (if (has-suffix (get entry name) suffixes 0)
+              (copy-file job stage
+                (path/join from-dir (get entry name))
+                (path/join to-dir (get entry name)))
+              ()))
+          (_ ())))))))
+
+(fn checksum-ok [(job text/T) (stage text/T) (file text/T)] bool/T
+  (let digest (sha256/hex (read-bytes job stage file))
+    (let recorded (text/trim (read-text job stage (text/format file ".sha256")))
+      (let fields (text/split recorded " ")
+        (and (> (array/length fields) 0) (text/= digest (array/get fields 0)))))))
+
+(fn verify-downloads [(job text/T) (stage text/T) (dir text/T)] unit/T
+  (match (cli/read-directory (guest dir))
+    ((Err _) (fail job stage (text/format "Cannot list " dir ".")))
+    ((Ok entries)
+      (array/for-each entries (lambda [entry]
+        (if (and (text/ends-with (get entry name) ".vsix")
+          (! (checksum-ok job stage (path/join dir (get entry name)))))
+          (fail job stage (text/format "Invalid checksum for " (get entry name) "."))
+          ()))))))
+
+(fn zip-text [(job text/T) (stage text/T) (archive text/T) (name text/T)] text/T
+  (match (zip/decode (read-bytes job stage archive) 67108864)
+    ((Err _) (do (fail job stage (text/format "Cannot read " archive ".")) ""))
+    ((Ok entries) (zip-find job stage archive name entries 0))))
+
+(fn zip-find [(job text/T) (stage text/T) (archive text/T) (name text/T) (entries (array/T zip/Entry)) (index i32/T)] text/T
+  (if (= index (array/length entries))
+    (do (fail job stage (text/format "Missing " name " in " archive ".")) "")
+    (let entry (array/get entries index)
+      (if (text/= (get entry name) name)
+        (stdout-text job stage (get entry data))
+        (zip-find job stage archive name entries (+ index 1))))))
+
+(fn collect-modules [(entries (array/T directory/Entry)) (index i32/T) (names (vector/T text/T))] unit/T
+  (if (= index (array/length entries)) ()
+    (let entry (array/get entries index)
+      (do
+        (match (get entry kind)
+          ((File)
+            (if (text/ends-with (get entry name) ".dx")
+              (vector/push names (get entry name))
+              ()))
+          (_ ()))
+        (collect-modules entries (+ index 1) names)))))
+
+(fn list-modules [(job text/T) (stage text/T) (source text/T)] (array/T text/T)
+  (match (cli/read-directory (guest (path/join source "std")))
+    ((Err _) (do (fail job stage "Cannot list the standard library.") (array/literal text/T)))
+    ((Ok entries)
+      (let names ((vector/create text/T))
+        (do
+          (collect-modules entries 0 names)
+          (array/sorted (array/of-vector names)))))))
+
+(fn render [(job text/T) (stage text/T) (wasm text/T) (mode text/T) (slug text/T) (input text/T)] text/T
+  (if (text/= slug "")
+    (capture-shell job stage
+      "wasmtime run -W gc=y,function-references=y,tail-call=y \"$1\" \"$3\" < \"$2\""
+      (array/literal _ wasm input mode)
+      67108864)
+    (capture-shell job stage
+      "wasmtime run -W gc=y,function-references=y,tail-call=y \"$1\" \"$3\" \"$4\" < \"$2\""
+      (array/literal _ wasm input mode slug)
+      67108864)))
+
+(fn working-directory [(job text/T) (stage text/T)] text/T
+  (match (cli/env "PWD")
+    ((Some pwd)
+      (if (text/starts-with pwd "/") pwd
+        (do (fail job stage "Expected an absolute PWD.") "")))
+    ((None) (do (fail job stage "Grant PWD with --env PWD.") ""))))
+
+(fn split-pin [(job text/T) (stage text/T) (fields (array/T text/T))] (array/T text/T)
+  (if (! (= (array/length fields) 3))
+    (do (fail job stage "Expected version, commit and compiler digest in tools/release.txt.") (array/literal text/T))
+    (let version (array/get fields 0)
+      (let commit (array/get fields 1)
+        (let sha (array/get fields 2)
+          (if (and (release-version version) (hex64 commit) (hex64 sha))
+            fields
+            (do (fail job stage "Invalid pin in tools/release.txt.") (array/literal text/T))))))))
+
+(fn nonempty-fields [(fields (array/T text/T)) (index i32/T) (out (vector/T text/T))] unit/T
+  (if (= index (array/length fields)) ()
+    (do
+      (if (text/= (array/get fields index) "") ()
+        (vector/push out (array/get fields index)))
+      (nonempty-fields fields (+ index 1) out))))
+
+(fn parse-release [(job text/T) (stage text/T) (root text/T)] (array/T text/T)
+  (let line (text/trim (read-text job stage (path/join root "tools/release.txt")))
+    (let raw (text/split line " ")
+      (let fields ((vector/create text/T))
+        (do
+          (nonempty-fields raw 0 fields)
+          (split-pin job stage (array/of-vector fields)))))))
+
+(fn fetch-source [(job text/T) (source text/T) (commit text/T) (local text/T)] unit/T
+  (if (text/= local "")
+    (run-shell job ""
+      "git init -q --object-format=sha256 \"$1\" && git -C \"$1\" fetch -q --depth=1 https://github.com/dialect-x/dx.git \"$2\" && git -C \"$1\" checkout -q --detach \"$2\""
+      (array/literal _ source commit))
+    (run-shell job ""
+      "git -C \"$1\" archive \"$2\" | tar xf - -C \"$3\""
+      (array/literal _ local commit source))))
+
+(fn build-modules [(job text/T) (stage text/T) (root text/T) (source text/T) (version text/T) (modules (array/T text/T)) (index i32/T) (rows text/T)] text/T
+  (if (= index (array/length modules)) rows
+    (let file (array/get modules index)
+      (let slug (text/slice file 0 (- (text/code-unit-length file) 3))
+        (if (! (module-slug slug))
+          (do (fail job stage (text/format "Invalid module name " slug ".")) "")
+          (let input (path/join source (path/join "std" file))
+            (let wasm (path/join job "reference.wasm")
+              (let page (insert-identity job stage root
+                (text/replace
+                  (render job stage wasm "page" slug input)
+                  "@version@" version))
+                (let row (render job stage wasm "index" slug input)
+                  (do
+                    (write-text job stage (path/join stage (text/format "library/" slug ".html")) page)
+                    (build-modules job stage root source version modules (+ index 1)
+                      (text/format rows row))))))))))))
+
+(fn append-example [(job text/T) (stage text/T) (root text/T) (demo text/T) (out text/Builder)] unit/T
+  (let file (path/join root (text/format "examples/" demo ".dx"))
+    (do
+      (text/append out (text/format "<template id=\"" demo "\">"))
+      (text/append out (escape-html (read-text job stage file)))
+      (text/append out "</template>\n"))))
+
+(fn write-examples [(job text/T) (stage text/T) (root text/T)] text/T
+  (let out (text/builder)
+    (do
+      (append-example job stage root "math" out)
+      (append-example job stage root "match" out)
+      (append-example job stage root "recursion" out)
+      (text/of-builder out))))
+
+(fn write-page [(job text/T) (stage text/T) (root text/T) (name text/T) (version text/T) (count i32/T) (vsix text/T) (modules text/T) (examples text/T)] unit/T
+  (let source (read-text job stage (path/join root (path/join "static" name)))
+    (let replaced (text/replace (text/replace (text/replace source "@version@" version) "@modules@" (text/format count)) "@vsix@" vsix)
+      (let with-modules (insert-after-marker replaced "<!-- module-list -->" modules)
+        (let with-examples (insert-after-marker with-modules "<!-- examples -->" examples)
+          (write-text job stage (path/join stage name)
+            (insert-identity job stage root with-examples)))))))
+
+(fn check-editor [(job text/T) (stage text/T) (version text/T) (extension text/T)] text/T
+  (if (! (editor-version extension))
+    (do (fail job stage "Expected a dotted editor version.") "")
+    (let vsix (text/format "dialect-x-" extension ".vsix")
+      (let vsix-path (path/join stage (path/join "downloads" vsix))
+        (if (! (exists vsix-path))
+          (do (fail job stage (text/format "Expected the editor download " vsix " for dX " version ".")) "")
+          (let manifest (path/join job "extension.json")
+            (do
+              (write-text job stage manifest (zip-text job stage vsix-path "extension/package.json"))
+              (let packaged (trim-newlines
+                (render job stage (path/join job "reference.wasm") "extension" "" manifest))
+                (if (text/= packaged extension) vsix
+                  (do (fail job stage (text/format "Expected the editor download " vsix " for dX " version ".")) ""))))))))))
+
+(fn finish-site [(job text/T) (stage text/T) (root text/T) (out text/T) (version text/T) (vsix text/T) (modules (array/T text/T)) (rows text/T) (examples text/T)] unit/T
+  (let count (array/length modules)
+    (do
+      (write-page job stage root "index.html" version count vsix rows examples)
+      (write-page job stage root "library/index.html" version count vsix rows examples)
+      (write-page job stage root "404.html" version count vsix rows examples)
+      (if (! (text/contains (read-text job stage (path/join stage "index.html"))
+        (text/format "href=\"/downloads/" vsix "\"")))
+        (fail job stage (text/format "Missing link to " vsix "."))
+        ())
+      (run-shell job stage "chmod 755 \"$1\" && chmod 644 \"$2\""
+        (array/literal _ stage (path/join stage "compiler.wasm")))
+      (run-shell job stage "node \"$1\" \"$2\""
+        (array/literal _ (path/join root "tests/site.mjs") stage))
+      (match (cli/rename (guest stage) (guest out))
+        ((Err _) (fail job stage (text/format "Cannot move the staged site to " out ".")))
+        ((Ok _)
+          (do
+            (cleanup job "")
+            (cli/println (text/format "Built " count " module pages with dX " version "."))))))))
+
+(fn build-site [(root text/T) (out text/T) (local text/T) (version text/T) (commit text/T) (sha text/T)] unit/T
+  (let job (trim-newlines (capture-shell "" "" "mktemp -d \"${TMPDIR:-/tmp}/dx-website-XXXXXXXX\"" (array/literal text/T) 4096))
+    (let cache (path/join job "cache")
+      (let source (path/join job "dx")
+        (do
+          (ensure-dir job "" cache)
+          (ensure-dir job "" source)
+          (fetch-source job source commit local)
+          (if (! (text/= (text/trim (read-text job "" (path/join source "tools/version.txt"))) version))
+            (fail job "" "The fetched dX sources do not match the pinned version.")
+            ())
+          (ensure-dir job "" (path/join source "lib"))
+          (run-shell job ""
+            "curl -fsSL --retry 2 \"$1\" -o \"$2\""
+            (array/literal _
+              (text/format "https://github.com/dialect-x/dx/releases/download/" version "/dx.wasm")
+              (path/join source "lib/dx.wasm")))
+          (if (! (text/= (sha256/hex (read-bytes job "" (path/join source "lib/dx.wasm"))) sha))
+            (fail job "" "The release compiler digest does not match tools/release.txt.")
+            ())
+          (ensure-dir job "" (path/parent out))
+          (let stage (trim-newlines (capture-shell job ""
+            "mktemp -d \"$1/.public-XXXXXXXX\""
+            (array/literal _ (path/parent out)) 4096))
+            (do
+              (ensure-dir job stage (path/join stage "library"))
+              (ensure-dir job stage (path/join stage "brand"))
+              (ensure-dir job stage (path/join stage "downloads"))
+              (copy-matching job stage (path/join root "static/downloads") (path/join stage "downloads")
+                (array/literal _ ".vsix" ".sha256"))
+              (verify-downloads job stage (path/join stage "downloads"))
+              (copy-matching job stage (path/join root "static") stage
+                (array/literal _ ".css" ".js" ".ico" ".webmanifest"))
+              (copy-matching job stage (path/join root "static/brand") (path/join stage "brand")
+                (array/literal _ ".css" ".svg" ".png"))
+              (copy-matching job stage (path/join root "static/library") (path/join stage "library")
+                (array/literal _ ".css" ".js"))
+              (copy-file job stage (path/join source "tools/in-memory.mjs") (path/join stage "in-memory.mjs"))
+              (run-shell job stage
+                "cd \"$1\" && export LC_ALL=C DX_COMPILER=\"$2\" DX_CACHE_DIR=\"$3\" && ./dx build --module compiler/adapter.dx -o \"$4\""
+                (array/literal _ source (path/join source "lib/dx.wasm") cache (path/join stage "compiler.wasm")))
+              (if (exists (path/join source "support/site-reference.dx"))
+                (fail job stage "support/site-reference.dx already exists in the fetched sources.")
+                ())
+              (copy-file job stage (path/join root "tools/reference.dx")
+                (path/join source "support/site-reference.dx"))
+              (run-shell job stage
+                "cd \"$1\" && export LC_ALL=C DX_COMPILER=\"$2\" DX_CACHE_DIR=\"$3\" && ./dx build support/site-reference.dx -o \"$4\""
+                (array/literal _ source (path/join source "lib/dx.wasm") cache (path/join job "reference.wasm")))
+              (let extension (trim-newlines
+                (render job stage (path/join job "reference.wasm") "extension" ""
+                  (path/join source "plugins/vscode/package.json")))
+                (let vsix (check-editor job stage version extension)
+                  (let modules (list-modules job stage source)
+                    (if (= (array/length modules) 0)
+                      (fail job stage "The pinned release has no standard library modules.")
+                      (let rows (build-modules job stage root source version modules 0 "")
+                        (finish-site job stage root out version vsix modules rows
+                          (write-examples job stage root))))))))))))))
+
+(fn main [] unit/T
+  (let args (cli/args)
+    (if (or (< (array/length args) 1) (> (array/length args) 2) (text/= (array/get args 0) ""))
+      (usage)
+      (let root (working-directory "" "")
+        (if (! (exists (path/join root "tools/release.txt")))
+          (fail "" "" "Run tools/build.dx from the repository root.")
+          (let out (path/resolve root (array/get args 0))
+            (if (exists out) (usage)
+              (let local (if (= (array/length args) 2) (path/resolve root (array/get args 1)) "")
+                (let pin (parse-release "" "" root)
+                  (build-site root out local
+                    (array/get pin 0) (array/get pin 1) (array/get pin 2)))))))))))
