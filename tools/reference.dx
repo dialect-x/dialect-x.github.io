@@ -1,0 +1,48 @@
+; @module
+; Extends the release documentation renderer with navigation and a searchable module list.
+
+(import doc/declaration)
+(import html/view)
+(import page)
+(import std/array)
+(import std/cli)
+(import std/text)
+
+(fn escape [(value text/T)] text/T
+  (view/render (view/text value)))
+
+; The module slug is a checked filename and the declaration offset comes from the same source as the page.
+(fn index-row [(slug text/T) (source text/T)] text/T
+  (let/* [
+    (entries (declaration/entries source))
+    (path (text/format slug ".html"))
+    (links (array/map entries
+      (lambda [entry]
+        (text/format "<a href=\"" path "#decl-" (get entry offset) "\">"
+          (escape (get entry name)) "</a>"))))]
+    (text/format "<li><a class=\"module\" href=\"" path "\">std/" slug "</a>"
+      "<div class=\"members\">" (text/join links " ") "</div>"
+      "<span class=\"count\">" (array/length entries) "</span></li>")))
+
+(fn reference [(slug text/T) (source text/T)] text/T
+  (let/* [
+    (document (page/render (text/format "std/" slug) source))
+    (head (text/format "<link rel=\"icon\" href=\"../mark.svg\">"
+      "<link rel=\"canonical\" href=\"https://dialect-x.com/library/" slug ".html\">"
+      "<link rel=\"stylesheet\" href=\"reference.css\"></head>"))
+    (crumbs (text/format "<body><main><div class=\"crumbs\">"
+      "<a href=\"../\">dX</a> / <a href=\"./\">Standard library</a>"
+      "<a href=\"https://github.com/dialect-x/dx/blob/@version@/std/" slug ".dx\">Source ↗</a></div>"))]
+    (text/replace (text/replace document "</head>" head) "<body><main>" crumbs)))
+
+(fn fail [] unit/T
+  (do (cli/eprintln "Expected a module name and a dX source on standard input.") (cli/exit 1)))
+
+(fn main [] unit/T
+  (match (cli/read-stdin-text)
+    ((Ok source)
+      (match (cli/args)
+        ((:array "page" name) (cli/println (reference name source)))
+        ((:array "index" name) (cli/println (index-row name source)))
+        (_ (fail))))
+    (_ (fail))))

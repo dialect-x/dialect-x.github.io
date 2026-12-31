@@ -1,0 +1,8 @@
+(fn points [(roll i32/T)] i32/T
+  (match roll
+    (6 100)
+    (1 0)
+    (_ (* roll 5))))
+
+; Scores a roll of the die.
+(export/fn main [] i32/T (points 4))

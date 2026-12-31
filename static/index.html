@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dX — S-expressions for WebAssembly</title>
+  <meta name="description" content="Try dX in your browser, install the command line tools and explore the standard library. dX compiles statically typed S-expressions directly to WebAssembly GC.">
+  <link rel="canonical" href="https://dialect-x.com/">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="site.css">
+  <script type="module" src="editor.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap mast">
+    <a href="./" aria-label="dX home"><img class="logo" width="60" height="42" src="mark.svg" alt="dX"></a>
+    <nav aria-label="Main">
+      <a href="https://github.com/dialect-x/dx/blob/main/docs/index.md">Docs</a>
+      <a href="library/">Library</a>
+      <a class="external" href="https://github.com/dialect-x/dx">GitHub</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="wrap hero">
+      <section class="intro" aria-labelledby="title">
+        <a class="version" href="https://github.com/dialect-x/dx/releases/tag/@version@"><span>@version@</span> Release notes <span aria-hidden="true">↗</span></a>
+        <h1 id="title">S-expressions<br>for <em>WebAssembly.</em></h1>
+        <p>dX is a statically typed language that compiles directly to WebAssembly GC.
+          Build a command line tool, write a script or run code in your browser.</p>
+        <div class="actions">
+          <a class="primary" href="#install">Install dX <span aria-hidden="true">↓</span></a>
+          <a class="external" href="https://github.com/dialect-x/dx/blob/main/README.md#quick-start">Quick start</a>
+        </div>
+      </section>
+      <section aria-label="Try dX in the browser" class="sandbox">
+        <div class="editor">
+          <div class="tabs" role="group" aria-label="Examples">
+            <button type="button" data-id="math" aria-pressed="true">math.dx</button>
+            <button type="button" data-id="match" aria-pressed="false">match.dx</button>
+            <button type="button" data-id="recursion" aria-pressed="false">recursion.dx</button>
+            <button type="button" id="reset" aria-label="Reset current example" title="Reset current example">
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M3 4v6h6M4 9a8 8 0 1 1 1 8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+            </button>
+          </div>
+          <div class="code">
+            <pre id="paint" aria-hidden="true"></pre>
+            <textarea id="source" aria-label="dX source code" aria-describedby="hint" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="none" wrap="off" maxlength="8192"></textarea>
+            <noscript>Enable JavaScript to edit and run these examples or try the dX command below.</noscript>
+          </div>
+          <div class="runbar">
+            <div><span class="prompt" aria-hidden="true">→</span> <output id="result" for="source" aria-label="Result" aria-live="polite">Loading…</output></div>
+            <button id="run" type="button" title="Run example (Ctrl or Command + Enter)"><svg viewBox="0 0 10 12" width="10" height="12" fill="currentColor" aria-hidden="true"><path d="M0 0v12l10-6Z"/></svg> Run</button>
+          </div>
+        </div>
+        <p id="hint">Edit the code and press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run it locally.</p>
+        <!-- examples -->
+      </section>
+    </div>
+    <section id="install" class="band">
+      <div class="wrap setup">
+        <div>
+          <h2>Install dX</h2>
+          <p>Linux &amp; Apple silicon macOS</p>
+        </div>
+        <div class="steps">
+          <div class="command">
+            <code>curl -fsSL https://raw.githubusercontent.com/dialect-x/dx/main/install.sh | bash</code>
+            <button type="button" id="copy" aria-label="Copy install command" title="Copy install command">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="2.4"/><path d="M15 5V3H3v12h2" stroke-linejoin="round"/></g></svg>
+            </button>
+          </div>
+          <div role="status" id="feedback"></div>
+          <p>Run <code>dx</code> to open the REPL and try <code>(+ 20 22)</code>.
+            On macOS, install Wasmtime with <code>brew install wasmtime</code> if needed.</p>
+          <div class="help">
+            <a class="external" href="https://github.com/dialect-x/dx/blob/main/install.sh">Review installer</a>
+            <a class="external" href="https://github.com/dialect-x/dx/blob/main/docs/guide/installation.md">Setup guide</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap learn" aria-labelledby="further">
+      <h2 id="further">Explore dX</h2>
+      <div>
+        <a href="library/"><strong>Standard library</strong><span>Search @modules@ modules by name or symbol.</span></a>
+        <a href="https://github.com/dialect-x/dx/blob/main/plugins/vscode/README.md#install"><strong>VS Code</strong><span>Set up completion, navigation and tests.</span></a>
+        <a href="https://github.com/dialect-x/dx/blob/main/docs/guide/installation.md#install-the-dx-skill"><strong>Coding agents</strong><span>Install the dX skill for your editor or agent.</span></a>
+        <a href="https://github.com/dialect-x/pkg"><strong>Packages</strong><span>Browse reusable libraries beyond the standard library.</span></a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a href="https://github.com/dialect-x/dx/blob/main/LICENSE">Public domain · CC0 1.0</a>
+    <a class="external" href="https://github.com/dialect-x/dx/issues">Report an issue</a>
+  </footer>
+</body>
+</html>

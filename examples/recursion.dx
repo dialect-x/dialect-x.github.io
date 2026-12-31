@@ -1,0 +1,7 @@
+(fn factorial [(n i32/T)] i32/T
+  (if (<= n 1) 1
+    (* n (factorial (- n 1)))))
+
+; Counts the ways to order six items.
+(export/fn main [] i32/T
+  (factorial 6))

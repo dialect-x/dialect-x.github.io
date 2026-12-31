@@ -1,0 +1,7 @@
+; Squares an integer.
+(fn square [(x i32/T)] i32/T
+  (* x x))
+
+; Adds the squares of two numbers.
+(export/fn main [] i32/T
+  (+ (square 6) (square 8)))

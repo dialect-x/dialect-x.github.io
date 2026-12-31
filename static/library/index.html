@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Standard library — dX</title>
+  <meta name="description" content="Browse the dX standard library and search for a public function, type or module.">
+  <link rel="canonical" href="https://dialect-x.com/library/">
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="../site.css">
+  <script type="module" src="search.js"></script>
+</head>
+<body>
+  <a class="skip" href="#search">Skip to search</a>
+  <header class="wrap mast">
+    <a href="../" aria-label="dX home"><img class="logo" width="60" height="42" src="../mark.svg" alt="dX"></a>
+    <nav aria-label="Main">
+      <a href="https://github.com/dialect-x/dx/blob/main/docs/index.md">Docs</a>
+      <a href="./" aria-current="page">Library</a>
+      <a class="external" href="https://github.com/dialect-x/dx">GitHub</a>
+    </nav>
+  </header>
+  <main class="wrap library">
+    <div class="library-title">
+      <h1>Standard library</h1>
+      <a href="https://github.com/dialect-x/dx/tree/@version@/std">@version@ ↗</a>
+    </div>
+    <label for="search">Find a module or a public declaration</label>
+    <input id="search" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Try array, trim or std/text/join">
+    <div class="columns"><output for="search" id="summary">@modules@ modules</output><span>Declarations</span></div>
+    <ul id="modules">
+      <!-- module-list -->
+    </ul>
+  </main>
+  <footer class="wrap">
+    <a href="../">← Back to dX</a>
+    <a class="external" href="https://github.com/dialect-x/dx/issues">Report an issue</a>
+  </footer>
+</body>
+</html>
