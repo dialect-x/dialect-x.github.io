@@ -47,9 +47,9 @@ Start a new session and ask the agent to use the dX skill to write and run a tes
 Install [dialect-X](https://marketplace.visualstudio.com/items?itemName=dialect-x.dialect-x) from VS Code or run `code --install-extension dialect-x.dialect-x`.
 Use `code-insiders` in place of `code` for Insiders.
 
-The [0.3.1 package](https://dialect-x.com/downloads/dialect-x-0.3.1.vsix) matches the [tested editor build](https://github.com/dialect-x/dx/actions/runs/53029540256) byte for byte.
-Use its [SHA-256 checksum](static/downloads/dialect-x-0.3.1.vsix.sha256) to verify the file.
-The [v0.43.0 release](https://github.com/dialect-x/dx/releases/tag/v0.43.0) includes the same VSIX and the standalone language server for [Neovim and other LSP clients](https://github.com/dialect-x/dx/blob/v0.43.0/plugins/vscode/README.md#use-another-lsp-client).
+The [0.4.0 package](https://dialect-x.com/downloads/dialect-x-0.4.0.vsix) matches the [tested editor build](https://github.com/dialect-x/dx/actions/runs/53047602397) byte for byte.
+Use its [SHA-256 checksum](static/downloads/dialect-x-0.4.0.vsix.sha256) to verify the file.
+The [v0.44.0 release](https://github.com/dialect-x/dx/releases/tag/v0.44.0) includes the same VSIX and the standalone language server for [Neovim and other LSP clients](https://github.com/dialect-x/dx/blob/v0.44.0/plugins/vscode/README.md#use-another-lsp-client).
 Keep the versioned download available when linking a newer release.
 
 ## Brand assets
