@@ -177,6 +177,8 @@ footer { padding-block: 1.5rem; border-top: 1px solid var(--rule); font-size: .8
 .library-title h1 { margin-top: 0; }
 .library-title a { font: .93rem var(--mono); color: var(--accent); white-space: nowrap; }
 .library label { color: var(--muted); }
+.package-list { display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin: 0 0 1.4rem; }
+.package-list a { white-space: nowrap; color: var(--accent); }
 #search {
   display: block;
   width: 100%;

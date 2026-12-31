@@ -6,3 +6,13 @@
 h1, h2 { letter-spacing: -.04em; }
 nav { font: .95rem/1.55 ui-monospace, monospace; }
 [id]:target { outline-offset: .55rem; }
+pre .comment { color: #b6c7e3; }
+pre .type { color: #8cded6; }
+pre .keyword { color: #74bdff; }
+pre .literal { color: #ffcf7f; }
+pre .delimiter { color: #c2d1ec; }
+pre .function { color: #9ad7ff; }
+pre .parameter { color: #f0d7b0; }
+pre .operator { color: #ffb4d2; }
+pre .property { color: #d7c4ff; }
+pre .module { color: #a3ead5; }

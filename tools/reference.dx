@@ -15,32 +15,48 @@
   (view/render (view/text value)))
 
 ; The module slug is a checked filename and the declaration offset comes from the same source as the page.
-(fn index-row [(slug text/T) (source text/T)] text/T
+(fn index-row [(href text/T) (label text/T) (source text/T)] text/T
   (let/* [
     (entries (declaration/entries source))
-    (path (text/format slug ".html"))
     (links (array/map entries
       (lambda [entry]
-        (text/format "<a href=\"" path "#decl-" (get entry offset) "\">"
+        (text/format "<a href=\"" href "#decl-" (get entry offset) "\">"
           (escape (get entry name)) "</a>"))))]
-    (text/format "<li><a class=\"module\" href=\"" path "\">std/" slug "</a>"
+    (text/format "<li><a class=\"module\" href=\"" href "\">" (escape label) "</a>"
       "<div class=\"members\">" (text/join links " ") "</div>"
       "<span class=\"count\">" (array/length entries) "</span></li>")))
 
-(fn reference [(slug text/T) (source text/T)] text/T
+(fn std-page [(slug text/T) (source text/T)] text/T
   (let/* [
     (document (page/render (text/format "std/" slug) source))
     (head (text/format "\n<!-- identity -->\n"
       "<meta property=\"og:title\" content=\"std/" slug " · dX standard library\">"
       "<meta property=\"og:url\" content=\"https://dialect-x.com/library/" slug ".html\">"
       "<link rel=\"canonical\" href=\"https://dialect-x.com/library/" slug ".html\">"
-      "<link rel=\"stylesheet\" href=\"reference.css\"></head>"))
+      "<link rel=\"stylesheet\" href=\"/library/reference.css\"></head>"))
     (crumbs (text/format "<body><main><div class=\"crumbs\">"
-      "<a href=\"../\" aria-label=\"dX home\"><picture>"
+      "<a href=\"/\" aria-label=\"dX home\"><picture>"
       "<source media=\"(prefers-color-scheme: dark)\" srcset=\"/brand/dx-wordmark-dark.svg\">"
       "<img src=\"/brand/dx-wordmark-light.svg\" width=\"44\" height=\"26\" alt=\"dX\">"
-      "</picture></a> / <a href=\"./\">Standard library</a>"
+      "</picture></a> / <a href=\"/library/\">Standard library</a>"
       "<a href=\"https://github.com/dialect-x/dx/blob/@version@/std/" slug ".dx\">Source ↗</a></div>"))]
+    (text/replace (text/replace document "</head>" head) "<body><main>" crumbs)))
+
+(fn pkg-page [(directory text/T) (module text/T) (library text/T) (source text/T)] text/T
+  (let/* [
+    (title (text/format library "/" module))
+    (document (page/render title source))
+    (head (text/format "\n<!-- identity -->\n"
+      "<meta property=\"og:title\" content=\"" title " · dX packages\">"
+      "<meta property=\"og:url\" content=\"https://dialect-x.com/pkg/" directory "/" module ".html\">"
+      "<link rel=\"canonical\" href=\"https://dialect-x.com/pkg/" directory "/" module ".html\">"
+      "<link rel=\"stylesheet\" href=\"/library/reference.css\"></head>"))
+    (crumbs (text/format "<body><main><div class=\"crumbs\">"
+      "<a href=\"/\" aria-label=\"dX home\"><picture>"
+      "<source media=\"(prefers-color-scheme: dark)\" srcset=\"/brand/dx-wordmark-dark.svg\">"
+      "<img src=\"/brand/dx-wordmark-light.svg\" width=\"44\" height=\"26\" alt=\"dX\">"
+      "</picture></a> / <a href=\"/pkg/\">Packages</a> / <a href=\"/pkg/" directory "/\">" library "</a>"
+      "<a href=\"https://github.com/dialect-x/pkg/blob/@commit@/" directory "/" module ".dx\">Source ↗</a></div>"))]
     (text/replace (text/replace document "</head>" head) "<body><main>" crumbs)))
 
 (fn fail [] unit/T
@@ -54,7 +70,14 @@
           (match ((json/read-as Extension) source)
             ((Ok {name "dialect-x" publisher "dialect-x" :version}) (cli/println version))
             (_ (do (cli/eprintln "Expected the dialect-x.dialect-x extension manifest.") (cli/exit 1)))))
-        ((:array "page" name) (cli/println (reference name source)))
-        ((:array "index" name) (cli/println (index-row name source)))
+        ((:array "page" "std" name) (cli/println (std-page name source)))
+        ((:array "index" "std" name)
+          (cli/println (index-row (text/format name ".html") (text/format "std/" name) source)))
+        ((:array "page" "pkg" directory module library) (cli/println (pkg-page directory module library source)))
+        ((:array "index" "pkg" directory module library)
+          (cli/println (index-row
+            (text/format "/pkg/" directory "/" module ".html")
+            (text/format library "/" module)
+            source)))
         (_ (fail))))
     (_ (fail))))

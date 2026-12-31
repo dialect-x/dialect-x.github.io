@@ -40,7 +40,7 @@ const files = readdirSync(site, {recursive: true})
 const pages = new Map()
 for (const name of files.filter(f => f.endsWith('.html'))) {
   const html = read(name)
-  assert.doesNotMatch(html, /@(version|modules)@/, name)
+  assert.doesNotMatch(html, /@(version|modules|packages|commit|short-commit|vsix)@/, name)
   for (const tag of ['rel="icon"', 'rel="manifest"', 'property="og:title"', 'property="og:image" content="https://dialect-x.com/brand/social.png"']) {
     assert.ok(html.includes(tag), name + ' needs ' + tag)
   }
@@ -50,6 +50,7 @@ for (const name of files.filter(f => f.endsWith('.html'))) {
 }
 const origin = 'https://dialect-x.com'
 const targets = new Set()
+const packages = new Set()
 let links = 0
 for (const [page, {html}] of pages) {
   for (const [, path] of html.matchAll(/ (?:src|srcset|href|data-leap)="([^"]+)"/g)) {
@@ -59,11 +60,18 @@ for (const [page, {html}] of pages) {
     assert(files.includes(file.slice(1)), page + ' → ' + file)
     if (url.hash) assert(pages.get(file)?.ids.has(url.hash.slice(1)), page + ' → ' + path)
     if (page === '/library/index.html') targets.add(file)
+    if (page === '/pkg/index.html') packages.add(file)
     links++
   }
 }
 for (const path of pages.keys()) {
   if (path.startsWith('/library/')) assert(targets.has(path), 'Missing index link to ' + path)
+  if (path.startsWith('/pkg/')) assert(packages.has(path), 'Missing package index link to ' + path)
 }
 assert(targets.has('/library/array.html'))
+assert(packages.has('/pkg/stable/format/svg/index.html'))
+const highlighted = read('library/comment.html')
+assert.match(highlighted, /<span class="keyword">fn<\/span>/)
+assert.match(highlighted, /<span class="type">text\/T<\/span>/)
+assert.match(read('pkg/stable/format/svg/svg.html'), /<span class="keyword">/)
 console.log('Checked three browser examples and %d links across %d pages.', links, pages.size)

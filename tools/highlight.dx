@@ -1,0 +1,230 @@
+; Highlights dX code blocks in a generated HTML reference page.
+
+(import std/ascii)
+(import std/cli)
+(import std/text)
+
+(fn escape [(value text/T)] text/T
+  (text/replace (text/replace (text/replace value "&" "&amp;") "<" "&lt;") ">" "&gt;"))
+
+(fn at [(source text/T) (index i32/T)] i32/T
+  (text/code-unit-at source index))
+
+(fn length [(source text/T)] i32/T
+  (text/code-unit-length source))
+
+(fn slice [(source text/T) (start i32/T) (end i32/T)] text/T
+  (text/slice source start end))
+
+(fn starts-at [(source text/T) (index i32/T) (needle text/T)] bool/T
+  (let n (length needle)
+    (if (> (+ index n) (length source)) false
+      (text/= (slice source index (+ index n)) needle))))
+
+(fn whitespace [(code i32/T)] bool/T
+  (or (ascii/is-whitespace code) (= code 10) (= code 13) (= code 9)))
+
+(fn delimiter [(code i32/T)] bool/T
+  (or (= code 40) (= code 41) (= code 91) (= code 93) (= code 123) (= code 125)))
+
+(fn ident-char [(code i32/T)] bool/T
+  (and (! (whitespace code)) (! (delimiter code)) (! (= code 34)) (! (= code 59))))
+
+(fn hex-digit [(code i32/T)] bool/T
+  (or (ascii/is-digit code)
+    (or (and (>= code 65) (<= code 70)) (and (>= code 97) (<= code 102)))))
+
+(fn keyword [(name text/T)] bool/T
+  (match name
+    ((:or "if" "if/likely" "if/unlikely" "match" "do" "let" "let/*" "lambda" "loop" "recur") true)
+    ((:or "return" "raise" "try/result" "try/option" "new" "with" "get" "variant" "impl") true)
+    ((:or "namespace" "import" "import/fn" "import/values" "export" "export/fn" "test") true)
+    ((:or "fn" "fn/private" "struct" "struct/opaque" "struct/private" "enum" "enum/opaque") true)
+    ((:or "type/alias" "trait" "trait/view" "memory" "and" "or") true)
+    (_ false)))
+
+(fn builtin-type [(name text/T)] bool/T
+  (match name
+    ((:or "i32/T" "i64/T" "f32/T" "f64/T" "v128/T" "bool/T" "unit/T" "text/T" "->") true)
+    ((:or "array/T" "immutable-array/T" "byte-array/T" "u16-array/T") true)
+    ((:or "immutable-byte-array/T" "immutable-u16-array/T") true)
+    ((:or "recursive-array/T" "recursive-array/Required") true)
+    ((:or "immutable-recursive-array/T" "immutable-recursive-array/Required") true)
+    ((:or "i31/T" "extern/T" "eq/T" "any/T" "none/T" "noextern/T" "nofunc/T") true)
+    ((:or "noexn/T" "nocont/T" "contref/T" "cont/T" "funcref" "non-null-funcref") true)
+    ((:or "arrayref" "structref" "exception" "FnRef" "Nullable") true)
+    (_ false)))
+
+(fn operator [(name text/T)] bool/T
+  (match name
+    ((:or "|>" "+" "-" "*" "/" "=" "!=" "<" ">" "<=" ">=" "!") true)
+    (_ false)))
+
+(fn capital [(name text/T)] bool/T
+  (and (> (length name) 0)
+    (let code (at name 0)
+      (and (>= code 65) (<= code 90)))))
+
+(fn type-name [(name text/T)] bool/T
+  (or (builtin-type name) (text/ends-with name "/T") (capital name)))
+
+(fn span [(kind text/T) (value text/T)] text/T
+  (if (text/= kind "") (escape value)
+    (text/format "<span class=\"" kind "\">" (escape value) "</span>")))
+
+(fn skip-ws [(source text/T) (index i32/T)] i32/T
+  (if (= index (length source)) index
+    (if (whitespace (at source index)) (skip-ws source (+ index 1)) index)))
+
+(fn string-end [(source text/T) (index i32/T)] i32/T
+  (if (= index (length source)) index
+    (let code (at source index)
+      (if (= code 34) (+ index 1)
+        (if (and (= code 92) (< (+ index 1) (length source)))
+          (string-end source (+ index 2))
+          (string-end source (+ index 1)))))))
+
+(fn comment-end [(source text/T) (index i32/T)] i32/T
+  (if (= index (length source)) index
+    (let code (at source index)
+      (if (or (= code 10) (= code 13)) index
+        (comment-end source (+ index 1))))))
+
+(fn ident-end [(source text/T) (index i32/T)] i32/T
+  (if (= index (length source)) index
+    (if (ident-char (at source index)) (ident-end source (+ index 1)) index)))
+
+(fn number-end [(source text/T) (index i32/T)] i32/T
+  (if (= index (length source)) index
+    (let code (at source index)
+      (if (or (ascii/is-digit code) (= code 46) (hex-digit code) (= code 120) (= code 88)
+        (= code 43) (= code 45))
+        (number-end source (+ index 1))
+        index))))
+
+(fn number-start [(source text/T) (index i32/T)] bool/T
+  (let code (at source index)
+    (or (ascii/is-digit code)
+      (and (= code 45) (< (+ index 1) (length source)) (ascii/is-digit (at source (+ index 1)))))))
+
+(fn declares [(name text/T)] bool/T
+  (match name
+    ((:or "fn" "fn/private" "export/fn" "lambda") true)
+    (_ false)))
+
+(fn classify [(name text/T) (head bool/T) (params i32/T) (module bool/T) (declare bool/T)] text/T
+  (if (or (text/= name "true") (text/= name "false")) "literal"
+    (if (keyword name) "keyword"
+      (if module "module"
+        (if (type-name name) "type"
+          (if (and (> (length name) 0) (= (at name 0) 58)) "property"
+            (if (operator name) "operator"
+              (if declare "function"
+                (if head (if (> params 0) "parameter" "function")
+                  (if (> params 0) "parameter" ""))))))))))
+
+(fn paint [(source text/T) (index i32/T) (head bool/T) (params i32/T) (module bool/T) (declare bool/T) (out text/Builder)] unit/T
+  (if (= index (length source)) ()
+    (let code (at source index)
+      (if (whitespace code)
+        (let end (skip-ws source index)
+          (do
+            (text/append out (slice source index end))
+            (paint source end head params module declare out)))
+        (if (= code 59)
+          (let end (comment-end source index)
+            (do
+              (text/append out (span "comment" (slice source index end)))
+              (paint source end false params false false out)))
+          (if (= code 34)
+            (let end (string-end source (+ index 1))
+              (do
+                (text/append out (span "literal" (slice source index end)))
+                (paint source end false params false false out)))
+            (if (delimiter code)
+              (do
+                (text/append out (span "delimiter" (slice source index (+ index 1))))
+                (paint source (+ index 1)
+                  (= code 40)
+                  (if (= code 91) (+ params 1) (if (and (= code 93) (> params 0)) (- params 1) params))
+                  false false out))
+              (if (number-start source index)
+                (let end (number-end source (+ index 1))
+                  (do
+                    (text/append out (span "literal" (slice source index end)))
+                    (paint source end false params false false out)))
+                (let end (ident-end source index)
+                  (if (= end index)
+                    (do
+                      (text/append out (escape (slice source index (+ index 1))))
+                      (paint source (+ index 1) false params false false out))
+                    (let name (slice source index end)
+                      (do
+                        (text/append out (span (classify name head params module declare) name))
+                        (paint source end false params (text/= name "import")
+                          (and head (declares name)) out)))))))))))))
+
+(fn highlight [(source text/T)] text/T
+  (let out (text/builder)
+    (do
+      (paint source 0 false 0 false false out)
+      (text/of-builder out))))
+
+(fn looks-like-dx [(source text/T)] bool/T
+  (let start (skip-ws source 0)
+    (or (and (< start (length source))
+      (or (= (at source start) 40) (= (at source start) 59)))
+      (text/contains source "(fn ")
+      (text/contains source "(export")
+      (text/contains source "(import ")
+      (text/contains source "(struct")
+      (text/contains source "(test "))))
+
+(fn unescape-from [(source text/T) (index i32/T) (out text/Builder)] text/T
+  (if (= index (length source)) (text/of-builder out)
+    (if (starts-at source index "&amp;")
+      (do (text/append out "&") (unescape-from source (+ index 5) out))
+      (if (starts-at source index "&lt;")
+        (do (text/append out "<") (unescape-from source (+ index 4) out))
+        (if (starts-at source index "&gt;")
+          (do (text/append out ">") (unescape-from source (+ index 4) out))
+          (if (starts-at source index "&quot;")
+            (do (text/append out "\"") (unescape-from source (+ index 6) out))
+            (do
+              (text/append out (slice source index (+ index 1)))
+              (unescape-from source (+ index 1) out))))))))
+
+(fn unescape [(source text/T)] text/T
+  (unescape-from source 0 (text/builder)))
+
+(fn find-from [(source text/T) (needle text/T) (start i32/T)] i32/T
+  (if (> start (length source)) -1
+    (match (text/index-of (slice source start (length source)) needle)
+      ((Some offset) (+ start offset))
+      ((None) -1))))
+
+(fn rewrite [(html text/T) (index i32/T) (out text/Builder)] text/T
+  (let open (find-from html "<pre><code>" index)
+    (if (< open 0)
+      (do
+        (text/append out (slice html index (length html)))
+        (text/of-builder out))
+      (let body (+ open 11)
+        (let close (find-from html "</code></pre>" body)
+          (if (< close 0)
+            (do
+              (text/append out (slice html index (length html)))
+              (text/of-builder out))
+            (let raw (unescape (slice html body close))
+              (do
+                (text/append out (slice html index body))
+                (text/append out (if (looks-like-dx raw) (highlight raw) (escape raw)))
+                (rewrite html close out)))))))))
+
+(fn highlight-document [(html text/T)] text/T
+  (rewrite html 0 (text/builder)))
+
+(fn main [] unit/T
+  (match (cli/read-stdin-text)
+    ((Ok html) (cli/print (highlight-document html)))
+    (_ (do (cli/eprintln "Expected an HTML document on standard input.") (cli/exit 1)))))

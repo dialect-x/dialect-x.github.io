@@ -5,7 +5,7 @@
   <img align="right" width="196" src="static/brand/lockup-light.svg" alt="dialect-X">
 </picture>
 
-[The site](https://dialect-x.com/) introduces [dX](https://github.com/dialect-x/dx), runs editable examples in the browser and indexes every standard library module from the [pinned release](tools/release.txt).
+[The site](https://dialect-x.com/) introduces [dX](https://github.com/dialect-x/dx), runs editable examples in the browser, and indexes every standard library module from the [pinned release](tools/release.txt) together with the public modules from the [pinned package collection](tools/pkg.txt).
 
 ## Preview
 
@@ -27,8 +27,11 @@ The browser supplies no host imports, and edits stay in the current tab.
 Use the installed dX command for projects that import libraries or use WASI.
 
 The [reference command](tools/reference.dx) uses the dX documentation renderer and generates search targets from the same declarations.
+The [highlighter](tools/highlight.dx) colors dX signatures and examples on those pages.
+Package pages come from `dx deps --json --registry` in the pinned [package collection](https://github.com/dialect-x/pkg).
 The [build checks](tests/site.mjs) compile the examples from their rendered HTML, run them and resolve every internal page link and fragment.
-When updating the pin, keep the release version, full Git commit and compiler digest together.
+When updating the dX pin, keep the release version, full Git commit and compiler digest together.
+When updating packages, record the full Git commit from `dialect-x/pkg`.
 The build reads the editor version from that revision and checks the downloaded VSIX manifest before linking it from the home page.
 
 ## Install the VS Code extension
