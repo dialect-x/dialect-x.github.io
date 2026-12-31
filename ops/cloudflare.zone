@@ -1,0 +1,11 @@
+; Web records for dialect-x.com on GitHub Pages.
+; Keep the separate GitHub domain verification TXT record in Cloudflare.
+dialect-x.com. 300 IN A 185.199.108.153 ; cf_tags=cf-proxied:false
+dialect-x.com. 300 IN A 185.199.109.153 ; cf_tags=cf-proxied:false
+dialect-x.com. 300 IN A 185.199.110.153 ; cf_tags=cf-proxied:false
+dialect-x.com. 300 IN A 185.199.111.153 ; cf_tags=cf-proxied:false
+dialect-x.com. 300 IN AAAA 2606:50c0:8000::153 ; cf_tags=cf-proxied:false
+dialect-x.com. 300 IN AAAA 2606:50c0:8001::153 ; cf_tags=cf-proxied:false
+dialect-x.com. 300 IN AAAA 2606:50c0:8002::153 ; cf_tags=cf-proxied:false
+dialect-x.com. 300 IN AAAA 2606:50c0:8003::153 ; cf_tags=cf-proxied:false
+www.dialect-x.com. 300 IN CNAME dialect-x.github.io. ; cf_tags=cf-proxied:false
