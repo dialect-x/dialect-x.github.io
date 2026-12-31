@@ -280,6 +280,13 @@ li:not(.filtered) .members a:nth-child(n+5) { display: none; }
   .help { gap: 1.25rem; }
   .command { font-size: .875rem; padding: .8rem; gap: .25rem; }
 }
+@media (max-width: 400px) {
+  .mast-bar { gap: .5rem; }
+  .mast-bar nav { flex-wrap: wrap; justify-content: flex-end; gap: 0 3vw; font-size: .875rem; }
+  .mast-bar nav a { padding-block: .7rem; }
+  .mast-bar nav .external::after { content: none; }
+  .logo { width: 48px; }
+}
 @media (pointer: coarse) { .shortcut { display: none; } }
 @media (max-width: 360px) {
   .wrap { width: 92%; }

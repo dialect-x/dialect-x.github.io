@@ -67,7 +67,7 @@ body.reference a:hover { color: var(--ink); }
   background: var(--tint);
   color: var(--accent);
 }
-body.reference main { min-width: 0; }
+body.reference main { min-width: 0; overflow-wrap: anywhere; }
 body.reference article { padding-top: .2rem; }
 body.reference h1 {
   margin: 0 0 1rem;
