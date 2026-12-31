@@ -497,8 +497,13 @@
         ())
       (run-shell job stage "chmod 755 \"$1\" && chmod 644 \"$2\""
         (array/literal _ stage (path/join stage "compiler.wasm")))
-      (run-shell job stage "node \"$1\" \"$2\""
-        (array/literal _ (path/join root "tests/site.mjs") stage))
+      (let source (path/join job "dx")
+        (do
+          (run-shell job stage "node \"$1\" \"$2\" \"$3\" \"$4\""
+            (array/literal _ (path/join root "tests/site.mjs") stage version (path/join source "site-links.md")))
+          (run-shell job stage
+            "cd \"$1\" && export DX_COMPILER=\"$2\" DX_CACHE_DIR=\"$3\" && tools/check-docs.sh --links site-links.md"
+            (array/literal _ source (path/join source "lib/dx.wasm") (path/join job "cache")))))
       (match (cli/rename (guest stage) (guest out))
         ((Err _) (fail job stage (text/format "Cannot move the staged site to " out ".")))
         ((Ok _)

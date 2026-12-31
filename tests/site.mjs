@@ -1,10 +1,10 @@
 // Exercise the exact compiler and HTML example sources that the browser will download.
-import {readFileSync, readdirSync} from 'node:fs'
+import {readFileSync, readdirSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 
-const site = process.argv[2]
+const [site, version, sourceLinks] = process.argv.slice(2)
 const read = name => readFileSync(join(site, name), 'utf8')
 const {createCompiler} = await import(pathToFileURL(join(site, 'in-memory.mjs')))
 const compiler = createCompiler(new WebAssembly.Module(readFileSync(join(site, 'compiler.wasm'))))
@@ -49,12 +49,20 @@ for (const name of files.filter(f => f.endsWith('.html'))) {
   pages.set('/' + name, {html, ids: new Set(ids)})
 }
 const origin = 'https://dialect-x.com'
+const blob = 'https://github.com/dialect-x/dx/blob/'
+const release = blob + version + '/'
+const sources = new Set()
 const targets = new Set()
 const packages = new Set()
 let links = 0
 for (const [page, {html}] of pages) {
   for (const [, path] of html.matchAll(/ (?:src|srcset|href|data-leap)="([^"]+)"/g)) {
     const url = new URL(path, origin + page)
+    // The installer link follows the live script in the copyable command.
+    if (url.href.startsWith(blob) && url.href !== blob + 'main/install.sh') {
+      assert(url.href.startsWith(release), page + ' → expected ' + version + ' in ' + path)
+      sources.add(url.href.slice(release.length))
+    }
     if (url.origin !== origin) continue
     const file = url.pathname + (url.pathname.endsWith('/') ? 'index.html' : '')
     assert(files.includes(file.slice(1)), page + ' → ' + file)
@@ -69,6 +77,8 @@ for (const path of pages.keys()) {
   if (path.startsWith('/pkg/')) assert(packages.has(path), 'Missing package index link to ' + path)
 }
 assert(targets.has('/library/array.html'))
+assert(sources.has('std/array.dx'))
+writeFileSync(sourceLinks, [...sources].sort().map(path => '[Source](' + path + ')\n').join(''), {flag: 'wx'})
 assert(packages.has('/pkg/stable/format/svg/index.html'))
 const highlighted = read('library/comment.html')
 assert.match(highlighted, /<span class="keyword">fn<\/span>/)
