@@ -232,6 +232,7 @@ li:not(.filtered) .members a:nth-child(n+5) { display: none; }
   .help { gap: 1.25rem; flex-wrap: wrap; }
   .command { font-size: .875rem; padding: .8rem; gap: .25rem; }
 }
+@media (pointer: coarse) { .shortcut { display: none; } }
 @media (max-width: 360px) {
   .wrap { width: 92%; }
   .tabs button { font-size: .7rem; padding-inline: .3rem; }

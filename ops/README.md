@@ -19,3 +19,11 @@ Cloudflare provides DNS and the registrar stays unchanged.
 
 Follow [GitHub's custom domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) and [Cloudflare's import guide](https://developers.cloudflare.com/dns/manage-dns-records/how-to/import-and-export/) when revising the records.
 Remove obsolete web records before retiring the GitHub Pages site.
+
+## Check the live site
+
+Run `bash ops/check.sh` from the repository root with Bash, dig and curl.
+The script compares each authoritative server with the zone file and checks that the verification TXT record is present.
+It follows public redirects for the bare homepage and a library URL with a query string.
+Check both because an HTTP version of the homepage can remain cached after the library starts redirecting.
+Compare the response's `Age` with its `Cache-Control` lifetime before changing DNS again.
