@@ -23,6 +23,9 @@ jobs:
       - uses: bytecodealliance/actions/wasmtime/setup@v1
         with:
           version: '48.0.11'
+      - uses: bytecodealliance/actions/wasm-tools/setup@v1
+        with:
+          version: '1.264.0'
       - name: Install the pinned dX command
         run: |
           read -r version commit sha < tools/release.txt

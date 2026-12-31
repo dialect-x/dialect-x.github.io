@@ -9,7 +9,7 @@
 
 ## Preview
 
-Use Linux with dX, Git, curl, Node.js 26 and Wasmtime 48.
+Use Linux with dX, Git, curl, Node.js 26, Wasmtime 48 and wasm-tools 1.264.0.
 Run the following commands from the repository root with a new output directory.
 
 ```sh
