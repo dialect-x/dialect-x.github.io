@@ -6,7 +6,10 @@
 (import page)
 (import std/array)
 (import std/cli)
+(import std/json)
 (import std/text)
+
+(struct Extension [(name text/T) (publisher text/T) (version text/T)] :derive [json/Decode])
 
 (fn escape [(value text/T)] text/T
   (view/render (view/text value)))
@@ -47,6 +50,10 @@
   (match (cli/read-stdin-text)
     ((Ok source)
       (match (cli/args)
+        ((:array "extension")
+          (match ((json/read-as Extension) source)
+            ((Ok {name "dialect-x" publisher "dialect-x" :version}) (cli/println version))
+            (_ (do (cli/eprintln "Expected the dialect-x.dialect-x extension manifest.") (cli/exit 1)))))
         ((:array "page" name) (cli/println (reference name source)))
         ((:array "index" name) (cli/println (index-row name source)))
         (_ (fail))))

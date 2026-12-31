@@ -35,7 +35,12 @@ mkdir -p "${out%/*}"
 stage=$(mktemp -d "${out%/*}/.public-XXXXXXXX")
 mkdir "$stage/library" "$stage/brand" "$stage/downloads"
 install -m 644 "$root"/static/downloads/*.vsix{,.sha256} "$stage/downloads/"
-(cd "$stage/downloads" && sha256sum --check *.vsix.sha256)
+(
+  cd "$stage/downloads"
+  for file in *.vsix; do
+    sha256sum "$file" | cmp - "$file.sha256" || { echo "Invalid checksum for $file" >&2; exit 1; }
+  done
+)
 install -m 644 "$root"/static/*.{css,js,ico,webmanifest} "$stage/"
 install -m 644 "$root"/static/brand/*.{css,svg,png} "$stage/brand/"
 install -m 644 "$root"/static/library/*.{css,js} "$stage/library/"
@@ -48,6 +53,17 @@ cp "$root/tools/reference.dx" support/site-reference.dx
 render() {
   wasmtime run -W gc=y,function-references=y,tail-call=y "$job/reference.wasm" "$@"
 }
+
+# The compiler and editor have separate versions in the same release.
+extension=$(render extension < plugins/vscode/package.json)
+[[ $extension =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+vsix=dialect-x-$extension.vsix
+if [[ ! -f $stage/downloads/$vsix ]] ||
+   ! packaged=$(unzip -p "$stage/downloads/$vsix" extension/package.json | render extension) ||
+   [[ $packaged != "$extension" ]]; then
+  echo "Expected the editor download $vsix for dX $version." >&2
+  exit 1
+fi
 
 insert_identity() {
   sed -e "/<!-- identity -->/r $root/static/identity.html" -e "/<!-- logo -->/r $root/static/logo.html"
@@ -70,13 +86,14 @@ for demo in math match recursion; do
 done
 
 write_page() {
-  sed -e "s/@version@/$version/g" -e "s/@modules@/$count/g" \
+  sed -e "s/@version@/$version/g" -e "s/@modules@/$count/g" -e "s/@vsix@/$vsix/g" \
     -e "/<!-- module-list -->/r $job/modules" -e "/<!-- examples -->/r $job/examples" \
     "$root/static/$1" | insert_identity > "$stage/$1"
 }
 write_page index.html
 write_page library/index.html
 write_page 404.html
+grep -Fq "href=\"/downloads/$vsix\"" "$stage/index.html" || { echo "Missing link to $vsix" >&2; exit 1; }
 chmod 755 "$stage"
 chmod 644 "$stage/compiler.wasm"
 node "$root/tests/site.mjs" "$stage"

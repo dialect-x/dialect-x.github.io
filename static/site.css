@@ -152,7 +152,7 @@ h2 { font-size: clamp(2rem,3vw,2.65rem); margin-bottom: .8rem; }
 .steps p { margin-top: 1.2rem; max-width: 43rem; }
 .steps .platform { margin: 0 0 1.25rem; }
 .steps p code { color: var(--dx-white); font-size: .93em; }
-.help { margin-top: 1rem; font-size: .9rem; }
+.help { margin-top: 1rem; font-size: .9rem; flex-wrap: wrap; }
 .learn a {
   display: grid;
   grid-template-columns: 12rem 1fr auto;
@@ -240,7 +240,7 @@ li:not(.filtered) .members a:nth-child(n+5) { display: none; }
   .runbar { padding-block: .65rem; }
   .version { font-size: .82rem; }
   .hero { padding-top: 2.2rem; }
-  .help { gap: 1.25rem; flex-wrap: wrap; }
+  .help { gap: 1.25rem; }
   .command { font-size: .875rem; padding: .8rem; gap: .25rem; }
 }
 @media (pointer: coarse) { .shortcut { display: none; } }

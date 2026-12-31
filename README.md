@@ -9,7 +9,7 @@
 
 ## Preview
 
-Use Linux with Bash, Git, curl, Node.js 26 and Wasmtime 48.
+Use Linux with Bash, Git, curl, unzip, Node.js 26 and Wasmtime 48.
 Run the following commands from the repository root with a new output directory.
 
 ```sh
@@ -29,12 +29,16 @@ Use the installed dX command for projects that import libraries or use WASI.
 The [reference command](tools/reference.dx) uses the dX documentation renderer and generates search targets from the same declarations.
 The [build checks](tests/site.mjs) compile the examples from their rendered HTML, run them and resolve every internal page link and fragment.
 When updating the pin, keep the release version, full Git commit and compiler digest together.
+The build reads the editor version from that revision and checks the downloaded VSIX manifest before linking it from the home page.
 
 ## Install the VS Code extension
 
-The [0.1.4 package](https://dialect-x.com/downloads/dialect-x-0.1.4.vsix) matches the [tested editor build](https://github.com/dialect-x/dx/actions/runs/52875139397) byte for byte.
-Use its [SHA-256 checksum](static/downloads/dialect-x-0.1.4.vsix.sha256) to verify the file.
-The [v0.39.0 release](https://github.com/dialect-x/dx/releases/tag/v0.39.0) includes the same VSIX and the standalone language server for [Neovim and other LSP clients](https://github.com/dialect-x/dx/blob/v0.39.0/plugins/vscode/README.md#use-another-lsp-client).
+Install [dialect-X](https://marketplace.visualstudio.com/items?itemName=dialect-x.dialect-x) from VS Code or run `code --install-extension dialect-x.dialect-x`.
+Use `code-insiders` in place of `code` for Insiders.
+
+The [0.2.0 package](https://dialect-x.com/downloads/dialect-x-0.2.0.vsix) matches the [tested editor build](https://github.com/dialect-x/dx/actions/runs/52963390285) byte for byte.
+Use its [SHA-256 checksum](static/downloads/dialect-x-0.2.0.vsix.sha256) to verify the file.
+The [v0.40.0 release](https://github.com/dialect-x/dx/releases/tag/v0.40.0) includes the same VSIX and the standalone language server for [Neovim and other LSP clients](https://github.com/dialect-x/dx/blob/v0.40.0/plugins/vscode/README.md#use-another-lsp-client).
 Keep the versioned download available when linking a newer release.
 
 ## Brand assets
