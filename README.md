@@ -36,6 +36,12 @@ When updating the dX pin, keep the release version, full Git commit and compiler
 When updating packages, record the full Git commit from `dialect-x/pkg`.
 The build reads the editor version from the pinned dX revision and checks the downloaded VSIX manifest before linking it from the home page.
 
+## Install the dX skill
+
+Choose an agent and a project or user installation in the [skill setup](https://dialect-x.com/#agents).
+Run the displayed command in a terminal with dX on your search path.
+Start a new session and ask the agent to use the dX skill to write and run a test.
+
 ## Install the VS Code extension
 
 Install [dialect-X](https://marketplace.visualstudio.com/items?itemName=dialect-x.dialect-x) from VS Code or run `code --install-extension dialect-x.dialect-x`.

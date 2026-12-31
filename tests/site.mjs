@@ -20,6 +20,17 @@ for (const [id, expected] of Object.entries({math: 100, match: 20, recursion: 72
   assert.equal(instance.exports.main(), expected)
 }
 
+// Keep the no-script example and the six choices in sync with the installed dX command.
+assert.ok(home.includes('<code aria-live="polite" id="skill-command">dx skill install</code>'))
+assert.ok(home.includes('<code id="skill-file">.agents/skills/dx/SKILL.md</code>'))
+const agents = /<option value="([^"]*)" data-project="([^"]+)" data-global="([^"]+)">([^<]+)<\/option>/g
+assert.deepEqual(Array.from(home.matchAll(agents), entry => entry.slice(1)), [
+  ['', '.agents', '~/.agents', 'Codex'],
+  ['--copilot', '.github', '~/.copilot', 'GitHub Copilot'],
+  ['--claude', '.claude', '~/.claude', 'Claude Code']
+])
+assert.ok(home.includes('<option value="--global">All my projects</option>'))
+
 // Check the images that browsers use outside the page layout.
 const sizes = file => {
   const data = readFileSync(join(site, file))

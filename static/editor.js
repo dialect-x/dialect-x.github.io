@@ -107,21 +107,6 @@ source.addEventListener('keydown', event => {
 })
 if (/Mac|iPhone|iPad/.test(navigator.platform)) document.querySelector('kbd').textContent = '⌘'
 run.addEventListener('click', execute)
-byId('copy').addEventListener('click', async () => {
-  const command = document.querySelector('.command code')
-  const feedback = byId('feedback')
-  try {
-    await navigator.clipboard.writeText(command.textContent)
-    feedback.textContent = 'Copied the install command.'
-  } catch {
-    const range = document.createRange()
-    range.selectNodeContents(command)
-    const selection = window.getSelection()
-    selection.removeAllRanges()
-    selection.addRange(range)
-    feedback.textContent = 'Press Ctrl+C or ⌘C to copy the selection.'
-  }
-})
 show('math')
 
 function inView(mascot) {

@@ -163,13 +163,34 @@ h2 { font-size: clamp(2rem,3vw,2.65rem); margin-bottom: .8rem; }
   padding: .92rem 1rem .92rem 1.1rem;
 }
 .command code { overflow-wrap: anywhere; font-size: clamp(.84rem, 1vw, .885rem); }
-#copy { padding: .4rem; border-radius: .3rem; }
-#copy:hover { color: var(--accent); background: var(--tint); }
-#feedback:not(:empty) { margin-top: .65rem; color: #a3ead5; font-size: .9rem; }
+.command button { padding: .4rem; border-radius: .3rem; }
+.command button:hover { color: var(--accent); background: var(--tint); }
+.steps [role="status"]:not(:empty) { margin-top: .65rem; color: #a3ead5; font-size: .9rem; }
 .steps p { margin-top: 1.2rem; max-width: 43rem; }
 .steps .platform { margin: 0 0 1.25rem; }
 .steps p code { color: var(--dx-white); font-size: .93em; }
 .help { margin-top: 1rem; font-size: .9rem; flex-wrap: wrap; }
+#agents { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #415778; scroll-margin-top: 5rem; }
+#agents summary { cursor: pointer; font-weight: 600; }
+#agents summary::marker, #agents summary:hover, #agents a { color: var(--accent); }
+#agents a { white-space: nowrap; }
+#agents a:hover { text-decoration: underline; }
+#skill-options { display: flex; flex-wrap: wrap; gap: .8rem 1.25rem; margin-top: 1.15rem; }
+#skill-options label { display: grid; gap: .3rem; flex: 1 1 11rem; color: #b9cae7; font-size: .9rem; }
+#skill-options select {
+  color-scheme: dark;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--dx-white);
+  background: #101f3a;
+  border: 1px solid #415778;
+  border-radius: 7px;
+  padding: .6rem;
+  cursor: pointer;
+}
+#skill-options select:hover { border-color: var(--accent); }
+#skill-where { margin: 1rem 0 .65rem; }
+#skill-file { overflow-wrap: anywhere; }
 .learn a {
   display: grid;
   grid-template-columns: 12rem 1fr auto;
@@ -180,7 +201,7 @@ h2 { font-size: clamp(2rem,3vw,2.65rem); margin-bottom: .8rem; }
 }
 .learn a:first-child { padding-top: .45rem; }
 .learn a::after { content: "↗"; }
-.learn a:first-child::after { content: "→"; }
+.learn a:not([href^="https:"])::after { content: "→"; }
 .learn a:last-child { border-bottom: 0; }
 .learn span, footer { color: var(--muted); }
 footer { padding-block: 1.5rem; border-top: 1px solid var(--rule); font-size: .875rem; gap: 1rem; }

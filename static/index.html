@@ -11,6 +11,7 @@
   <!-- identity -->
   <link rel="stylesheet" href="site.css">
   <script type="module" src="editor.js"></script>
+  <script type="module" src="setup.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -72,8 +73,8 @@
           <p class="platform">Linux &amp; Apple silicon macOS</p>
           <div class="command">
             <code>curl -fsSL https://raw.githubusercontent.com/dialect-x/dx/main/install.sh | bash</code>
-            <button type="button" id="copy" aria-label="Copy install command" title="Copy install command">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="2.4"/><path d="M15 5V3H3v12h2" stroke-linejoin="round"/></g></svg>
+            <button type="button" id="copy" hidden aria-label="Copy install command" title="Copy install command">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g id="copy-icon" stroke="currentColor" fill="none" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="2.4"/><path d="M15 5V3H3v12h2" stroke-linejoin="round"/></g></svg>
             </button>
           </div>
           <div role="status" id="feedback"></div>
@@ -85,6 +86,36 @@
             <a class="external" href="https://marketplace.visualstudio.com/items?itemName=dialect-x.dialect-x">VS Code Marketplace</a>
             <a download href="/downloads/@vsix@">Download VSIX ↓</a>
           </div>
+          <details id="agents">
+            <summary>Install the dX skill for Codex, GitHub Copilot or Claude Code</summary>
+            <div id="skill-options" hidden>
+              <label>Agent
+                <select id="agent">
+                  <option value="" data-project=".agents" data-global="~/.agents">Codex</option>
+                  <option value="--copilot" data-project=".github" data-global="~/.copilot">GitHub Copilot</option>
+                  <option value="--claude" data-project=".claude" data-global="~/.claude">Claude Code</option>
+                </select>
+              </label>
+              <label>Install for
+                <select id="scope">
+                  <option value="">This project</option>
+                  <option value="--global">All my projects</option>
+                </select>
+              </label>
+            </div>
+            <p id="skill-where">Run this command from your project root.</p>
+            <div class="command">
+              <code aria-live="polite" id="skill-command">dx skill install</code>
+              <button type="button" id="copy-skill" hidden aria-label="Copy skill command" title="Copy skill command">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#copy-icon"/></svg>
+              </button>
+            </div>
+            <div role="status" id="skill-feedback"></div>
+            <p>The skill goes in <code id="skill-file">.agents/skills/dx/SKILL.md</code>.
+              If you’ve edited the file, the command stops without replacing it.
+              Start a new session and ask your agent to use the dX skill to write and run a test.
+              <a class="external" href="https://github.com/dialect-x/dx/blob/@version@/docs/guide/installation.md#install-the-dx-skill">Skill guide</a></p>
+          </details>
         </div>
       </div>
     </section>
@@ -94,7 +125,7 @@
         <a href="library/"><strong>Standard library</strong><span>Search @modules@ modules by name or symbol.</span></a>
         <a href="https://marketplace.visualstudio.com/items?itemName=dialect-x.dialect-x"><strong>VS Code</strong><span>Set up completion, navigation and tests.</span></a>
         <a href="https://github.com/dialect-x/dx/blob/@version@/plugins/vscode/README.md#use-another-lsp-client"><strong>Other editors</strong><span>Connect Neovim or another LSP client to the dX language server.</span></a>
-        <a href="https://github.com/dialect-x/dx/blob/@version@/docs/guide/installation.md#install-the-dx-skill"><strong>Coding agents</strong><span>Install the dX skill for your editor or agent.</span></a>
+        <a href="#agents"><strong>Coding agents</strong><span>Set up the dX skill for Codex, GitHub Copilot or Claude Code.</span></a>
         <a href="pkg/"><strong>Packages</strong><span>Search @packages@ modules beyond the standard library.</span></a>
         <a href="https://github.com/dialect-x/app"><strong>Applications</strong><span>Run command line tools, components and games.</span></a>
       </div>
