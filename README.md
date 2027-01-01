@@ -47,12 +47,15 @@ Start a new session and ask the agent to use the dX skill to write and run a tes
 Install [dialect-X](https://marketplace.visualstudio.com/items?itemName=dialect-x.dialect-x) from VS Code or run `code --install-extension dialect-x.dialect-x`.
 Use `code-insiders` in place of `code` for Insiders.
 
-Enable `dx.lint.unusedLocals` to [find unread names before saving](https://github.com/dialect-x/dx/blob/v0.47.0/plugins/vscode/README.md#find-unread-names-before-saving).
-Try the same [checked preview in the terminal](https://github.com/dialect-x/dx/blob/v0.47.0/docs/guide/cli.md#preview-a-fix-for-an-unread-name) with `dx lint --preview-fix FILE.dx`.
+Enable `dx.lint.unusedLocals` to [find unread names before saving](https://github.com/dialect-x/dx/blob/v0.48.0/plugins/vscode/README.md#find-unread-names-before-saving).
+Try the same [checked preview in the terminal](https://github.com/dialect-x/dx/blob/v0.48.0/docs/guide/cli.md#preview-a-fix-for-an-unread-name) with `dx lint --preview-fix FILE.dx`.
 
-The [0.7.0 package](https://dialect-x.com/downloads/dialect-x-0.7.0.vsix) matches the [tested editor build](https://github.com/dialect-x/dx/actions/runs/53121480496) byte for byte.
-Use its [SHA-256 checksum](static/downloads/dialect-x-0.7.0.vsix.sha256) to verify the file.
-The [v0.47.0 release](https://github.com/dialect-x/dx/releases/tag/v0.47.0) includes the same VSIX and the standalone language server for [Neovim and other LSP clients](https://github.com/dialect-x/dx/blob/v0.47.0/plugins/vscode/README.md#use-another-lsp-client).
+Enable `dx.lint.flow` to [trace units and repeated encoding](https://github.com/dialect-x/dx/blob/v0.48.0/plugins/vscode/README.md#trace-units-and-repeated-encoding) through unsaved code.
+The [job URL example](https://github.com/dialect-x/dx/blob/v0.48.0/releases/v0.48.0.md#trace-a-job-url) shows the same two warnings with `dx lint --rule flow --explain job.dx`.
+
+The [0.8.0 package](https://dialect-x.com/downloads/dialect-x-0.8.0.vsix) matches the [tested editor build](https://github.com/dialect-x/dx/actions/runs/53150037860) byte for byte.
+Use its [SHA-256 checksum](static/downloads/dialect-x-0.8.0.vsix.sha256) to verify the file.
+The [v0.48.0 release](https://github.com/dialect-x/dx/releases/tag/v0.48.0) includes the same VSIX and the standalone language server for [Neovim and other LSP clients](https://github.com/dialect-x/dx/blob/v0.48.0/plugins/vscode/README.md#use-another-lsp-client).
 Keep the versioned download available when linking a newer release.
 
 ## Brand assets
