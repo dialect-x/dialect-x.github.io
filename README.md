@@ -47,23 +47,27 @@ Start a new session and ask the agent to use the dX skill to write and run a tes
 Install [dialect-X](https://marketplace.visualstudio.com/items?itemName=dialect-x.dialect-x) from VS Code or run `code --install-extension dialect-x.dialect-x`.
 Use `code-insiders` in place of `code` for Insiders.
 
-Open a trusted workspace and [create a command](https://github.com/dialect-x/dx/blob/v0.50.0/plugins/vscode/README.md#start-a-project) with **dX: New Project...**.
-Use [**dX: Run Active File...**](https://github.com/dialect-x/dx/blob/v0.50.0/plugins/vscode/README.md#run-a-command) to try unsaved changes on desktop or the web.
-The [first package walkthrough](https://github.com/dialect-x/dx/blob/v0.50.0/docs/guide/first-package.md) adds a local library and a Git dependency from the terminal.
+Open a trusted workspace and [create a command](https://github.com/dialect-x/dx/blob/v0.51.0/plugins/vscode/README.md#start-a-project) with **dX: New Project...**.
+Use [**dX: Run Active File...**](https://github.com/dialect-x/dx/blob/v0.51.0/plugins/vscode/README.md#run-a-command) to try unsaved changes on desktop or the web.
+The [first package walkthrough](https://github.com/dialect-x/dx/blob/v0.51.0/docs/guide/first-package.md) adds a local library and a Git dependency from the terminal.
 
-[Try a function before saving](https://github.com/dialect-x/dx/blob/v0.50.0/releases/v0.49.0.md#try-a-change-before-saving) with **dX: Try Expression** in a trusted workspace.
+[Preview a parameter rename](https://github.com/dialect-x/dx/blob/v0.51.0/releases/v0.51.0.md#see-what-a-rename-changes) in the terminal and run the updated callers.
+In VS Code, [insert an argument label](https://github.com/dialect-x/dx/blob/v0.51.0/plugins/vscode/README.md#insert-an-argument-label) or choose **Add argument labels** for the whole call.
+[Rename the parameter](https://github.com/dialect-x/dx/blob/v0.51.0/plugins/vscode/README.md#rename-a-named-parameter) with F2 to update its named uses.
+
+[Try a function before saving](https://github.com/dialect-x/dx/blob/v0.51.0/releases/v0.49.0.md#try-a-change-before-saving) with **dX: Try Expression** in a trusted workspace.
 Change a value in the editor and repeat the call to see the new result.
-The [terminal prompt](https://github.com/dialect-x/dx/blob/v0.50.0/releases/v0.49.0.md#try-an-offer) reads the saved version.
+The [terminal prompt](https://github.com/dialect-x/dx/blob/v0.51.0/releases/v0.49.0.md#try-an-offer) reads the saved version.
 
-Enable `dx.lint.unusedLocals` to [find unread names before saving](https://github.com/dialect-x/dx/blob/v0.50.0/plugins/vscode/README.md#find-unread-names-before-saving).
-Try the same [checked preview in the terminal](https://github.com/dialect-x/dx/blob/v0.50.0/docs/guide/cli.md#preview-a-fix-for-an-unread-name) with `dx lint --preview-fix FILE.dx`.
+Enable `dx.lint.unusedLocals` to [find unread names before saving](https://github.com/dialect-x/dx/blob/v0.51.0/plugins/vscode/README.md#find-unread-names-before-saving).
+Try the same [checked preview in the terminal](https://github.com/dialect-x/dx/blob/v0.51.0/docs/guide/cli.md#preview-a-fix-for-an-unread-name) with `dx lint --preview-fix FILE.dx`.
 
-Enable `dx.lint.flow` to [trace units and repeated encoding](https://github.com/dialect-x/dx/blob/v0.50.0/plugins/vscode/README.md#trace-units-and-repeated-encoding) through unsaved code.
-The [job URL example](https://github.com/dialect-x/dx/blob/v0.50.0/releases/v0.48.0.md#trace-a-job-url) shows the same two warnings with `dx lint --rule flow --explain job.dx`.
+Enable `dx.lint.flow` to [trace units and repeated encoding](https://github.com/dialect-x/dx/blob/v0.51.0/plugins/vscode/README.md#trace-units-and-repeated-encoding) through unsaved code.
+The [job URL example](https://github.com/dialect-x/dx/blob/v0.51.0/releases/v0.48.0.md#trace-a-job-url) shows the same two warnings with `dx lint --rule flow --explain job.dx`.
 
-The [0.10.0 package](https://dialect-x.com/downloads/dialect-x-0.10.0.vsix) matches the [tested editor build](https://github.com/dialect-x/dx/actions/runs/53185593981) byte for byte.
-Use its [SHA-256 checksum](static/downloads/dialect-x-0.10.0.vsix.sha256) to verify the file.
-The [v0.50.0 release](https://github.com/dialect-x/dx/releases/tag/v0.50.0) includes the same VSIX and the standalone language server for [Neovim and other LSP clients](https://github.com/dialect-x/dx/blob/v0.50.0/plugins/vscode/README.md#use-another-lsp-client).
+The [0.11.0 package](https://dialect-x.com/downloads/dialect-x-0.11.0.vsix) matches the [tested editor build](https://github.com/dialect-x/dx/actions/runs/53205069334) byte for byte.
+Use its [SHA-256 checksum](static/downloads/dialect-x-0.11.0.vsix.sha256) to verify the file.
+The [v0.51.0 release](https://github.com/dialect-x/dx/releases/tag/v0.51.0) includes the same VSIX and the standalone language server for [Neovim and other LSP clients](https://github.com/dialect-x/dx/blob/v0.51.0/plugins/vscode/README.md#use-another-lsp-client).
 Keep the versioned download available when linking a newer release.
 
 ## Brand assets
